@@ -67,6 +67,25 @@ for (const { path, heading, nav } of pages) {
       await expectNoAxeViolations(page);
       expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     });
+
+    test('loads every script and style its content security policy allows', async ({ page }) => {
+      await page.addInitScript(() => {
+        const blocked: string[] = [];
+        Object.assign(window, { blocked });
+        document.addEventListener('securitypolicyviolation', (event) => {
+          blocked.push(`${event.effectiveDirective} ${event.blockedURI}`);
+        });
+      });
+      await page.goto(path);
+      await expect(page.locator('meta[http-equiv="content-security-policy"]')).toHaveCount(1);
+      // Theme swatches run the page's own script, so switching one exercises it under the policy.
+      await saveTheme(page, 'ink');
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+      expect(
+        await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked),
+      ).toEqual([]);
+    });
   });
 }
 

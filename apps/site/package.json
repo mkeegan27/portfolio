@@ -10,7 +10,8 @@
     "typecheck": "astro check",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
-    "stamp-lighthouse": "node scripts/stamp-lighthouse.ts"
+    "stamp-lighthouse": "node scripts/stamp-lighthouse.ts",
+    "check-headers": "node scripts/check-headers.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

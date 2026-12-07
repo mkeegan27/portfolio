@@ -1,5 +1,7 @@
 # mikekeegan.com
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mkeegan27/portfolio/badge)](https://scorecard.dev/viewer/?uri=github.com/mkeegan27/portfolio)
+
 My portfolio site and the Craft components it shows off. How it's built and why: [`docs/standards.md`](docs/standards.md) and [`docs/decisions/`](docs/decisions/).
 
 ```

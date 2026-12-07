@@ -17,7 +17,9 @@ async function fetchWithRetry(url: URL, attempts = 6): Promise<Response> {
 }
 
 let failed = false;
-for (const path of ['/', '/work', '/no-such-page', '/lighthouse']) {
+// Not the 404 page: Cloudflare doesn't apply `_headers` to the not-found response (checked on a
+// preview, 2026-12-07). It still carries its CSP meta tag, and HSTS is set by every other page.
+for (const path of ['/', '/work', '/lighthouse']) {
   const url = new URL(path, base);
   const response = await fetchWithRetry(url);
   const missing = missingHeaders(response.headers);

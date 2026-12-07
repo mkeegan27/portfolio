@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { lighthouseMarker, representativeRun, stampLighthouse } from './lighthouse';
+import {
+  lighthouseMarker,
+  representativeRun,
+  rewriteReportUrls,
+  stampLighthouse,
+} from './lighthouse';
 
 const run = (url: string, isRepresentativeRun: boolean, performance: unknown = 0.98) => ({
   url,
@@ -17,6 +22,7 @@ describe('representativeRun', () => {
       run('http://localhost:5000/index.html', true, 0.98),
     ];
     expect(representativeRun(manifest, '/index.html')).toEqual({
+      url: 'http://localhost:5000/index.html',
       htmlPath: '/runner/.lighthouseci/true.html',
       performance: 0.98,
     });
@@ -54,5 +60,28 @@ describe('stampLighthouse', () => {
 
   test('leaves the item out when there is no score', () => {
     expect(stampLighthouse(footer, undefined)).toBe('<ul><li>js 0.6 kB</li><li>build 12</li></ul>');
+  });
+});
+
+describe('rewriteReportUrls', () => {
+  const tested = 'http://localhost:5000/index.html';
+
+  test('names the live home page instead of the local server', () => {
+    const html = '{"finalDisplayedUrl":"http://localhost:5000/index.html"}';
+    expect(rewriteReportUrls(html, tested, 'https://mikekeegan.com/')).toBe(
+      '{"finalDisplayedUrl":"https://mikekeegan.com/"}',
+    );
+  });
+
+  test('points asset URLs at the live site', () => {
+    const html = '"url":"http://localhost:5000/_astro/Base.css"';
+    expect(rewriteReportUrls(html, tested, 'https://mikekeegan.com')).toBe(
+      '"url":"https://mikekeegan.com/_astro/Base.css"',
+    );
+  });
+
+  test('leaves other local servers alone', () => {
+    const html = '"http://localhost:7333"';
+    expect(rewriteReportUrls(html, tested, 'https://mikekeegan.com')).toBe(html);
   });
 });

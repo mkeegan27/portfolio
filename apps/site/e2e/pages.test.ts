@@ -145,3 +145,13 @@ test('leaves draft case studies out of the work list', async ({ page }) => {
   await page.goto('/work');
   await expect(page.getByText('Case studies are on the way.')).toBeVisible();
 });
+
+test('keeps the header in the same place on every page', async ({ page }) => {
+  const positions = new Set<number>();
+  for (const { path } of pages) {
+    await page.goto(path);
+    const box = await page.getByRole('banner').boundingBox();
+    positions.add(Math.round(box?.x ?? Number.NaN));
+  }
+  expect([...positions]).toHaveLength(1);
+});

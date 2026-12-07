@@ -6,6 +6,15 @@
   box-sizing: border-box;
 }
 
+/*
+ * Always shows the scrollbar track, so the layout doesn't jump sideways between short pages and
+ * ones long enough to scroll (with always-visible scrollbars, as on Windows). `scrollbar-gutter`
+ * would do it without the empty track, but isn't Baseline Widely Available yet.
+ */
+html {
+  overflow-y: scroll;
+}
+
 body {
   margin: 0;
   background: var(--color-background);

@@ -5,6 +5,7 @@ export const lighthouseMarker = '<!--lighthouse-->';
 export const lighthouseReportPath = '/lighthouse';
 
 export interface LighthouseRun {
+  url: string;
   htmlPath: string;
   performance: number;
 }
@@ -25,7 +26,7 @@ export function representativeRun(manifest: unknown, pathname: string): Lighthou
     if (new URL(url).pathname !== pathname) continue;
     const performance = isRecord(summary) ? summary.performance : undefined;
     if (typeof htmlPath !== 'string' || typeof performance !== 'number') return undefined;
-    return { htmlPath, performance };
+    return { url, htmlPath, performance };
   }
   return undefined;
 }
@@ -37,4 +38,14 @@ export function stampLighthouse(html: string, performance: number | undefined): 
       ? ''
       : `<li><a href="${lighthouseReportPath}">lighthouse ${String(Math.round(performance * 100))}</a></li>`;
   return html.replaceAll(lighthouseMarker, item);
+}
+
+/**
+ * Lighthouse runs on the built files behind a local server, so its report names a localhost URL.
+ * The files are the ones that ship, so the report points at the live site instead.
+ */
+export function rewriteReportUrls(html: string, testedUrl: string, site: string): string {
+  const { origin } = new URL(testedUrl);
+  const live = site.replace(/\/$/, '');
+  return html.replaceAll(`${origin}/index.html`, `${live}/`).replaceAll(origin, live);
 }

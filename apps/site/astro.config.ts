@@ -10,7 +10,7 @@ export default defineConfig({
     format: 'file',
     // The CSS is about 2 kB gzipped. Inlining it means the first frame is always styled: Chrome
     // painted the page once without the external stylesheet, then shifted everything into place.
-    // Inline CSS isn't cached between pages, so go back to a linked file if it grows past ~20 kB.
+    // Inline CSS isn't cached between pages: docs/decisions/6-inline-css.md says when to revisit.
     inlineStylesheets: 'always',
   },
   integrations: [react(), jsWeight()],

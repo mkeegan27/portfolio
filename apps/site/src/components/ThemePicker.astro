@@ -1,10 +1,12 @@
 ---
 import { themes } from '../lib/themes';
 
-const labels = { default: 'Default', paper: 'Paper' } satisfies Record<
-  (typeof themes)[number],
-  string
->;
+const labels = {
+  default: 'Default',
+  paper: 'Paper',
+  ink: 'Ink',
+  signal: 'Signal',
+} satisfies Record<(typeof themes)[number], string>;
 ---
 
 <div class="theme-picker" role="group" aria-label="Theme">

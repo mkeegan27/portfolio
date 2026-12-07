@@ -4,3 +4,8 @@ packages:
   - packages/craft/*
 
 saveExact: true
+
+# Both ship their binaries as optional platform packages, so the postinstall checks aren't needed.
+allowBuilds:
+  esbuild: false
+  workerd: false

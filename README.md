@@ -29,3 +29,9 @@ pnpm dev
 | `pnpm test:e2e`     | Playwright and axe against the build, in three engines |
 | `pnpm lighthouse`   | Lighthouse CI against the build, with budgets          |
 | `pnpm changeset`    | Records a release note for a package change            |
+
+## Deploy
+
+CI deploys to Cloudflare Workers (static assets only) once every check passes: `main` goes to [mikekeegan.com](https://mikekeegan.com), and each PR gets a preview on `workers.dev`, linked from the PR's deployments. Before deploying, the job runs Lighthouse on the built home page, publishes the report at `/lighthouse` and writes the performance score into the footer. If that run fails, the footer leaves the score out.
+
+The site is hidden from search engines until launch by the first rule in [`apps/site/public/_headers`](apps/site/public/_headers).

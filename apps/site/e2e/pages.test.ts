@@ -2,12 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { themeStorageKey, themes } from '../src/lib/themes';
 
-const pages = [
+const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/play', heading: 'Play', nav: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
+  // Any unknown URL serves the 404 page, which has no nav link of its own.
+  { path: '/no-such-page', heading: 'Page not found' },
 ];
 
 async function expectNoAxeViolations(page: Page) {
@@ -26,13 +28,18 @@ async function saveTheme(page: Page, theme: string) {
 
 for (const { path, heading, nav } of pages) {
   test.describe(path, () => {
-    test('shows the page heading and marks its nav link as current', async ({ page }) => {
+    test('shows the page heading and marks the right nav link as current', async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      const current = page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('link', { name: nav });
-      await expect(current).toHaveAttribute('aria-current', 'page');
+      const navigation = page.getByRole('navigation', { name: 'Main' });
+      if (nav === undefined) {
+        await expect(navigation.locator('[aria-current]')).toHaveCount(0);
+      } else {
+        await expect(navigation.getByRole('link', { name: nav })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      }
     });
 
     for (const theme of themes) {

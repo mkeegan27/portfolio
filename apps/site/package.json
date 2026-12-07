@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "test:e2e": "playwright test",
+    "test:live": "playwright test --config playwright.live.config.ts",
     "lighthouse": "lhci autorun",
     "stamp-lighthouse": "node scripts/stamp-lighthouse.ts",
     "check-headers": "node scripts/check-headers.ts"

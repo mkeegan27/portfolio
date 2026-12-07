@@ -145,3 +145,11 @@ test('leaves draft case studies out of the work list', async ({ page }) => {
   await page.goto('/work');
   await expect(page.getByText('Case studies are on the way.')).toBeVisible();
 });
+
+test('ships its CSS inside each page, so the first frame is already styled', async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+    await expect(page.locator('head style')).not.toHaveCount(0);
+  }
+});

@@ -1,17 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, test } from 'vitest';
-import { headersForAllPaths, missingHeaders, requiredHeaders } from './security-headers';
+import { headersFor, missingHeaders, requiredHeaders } from './security-headers';
 
 describe('public/_headers', () => {
+  const read = () => readFile(new URL('../../public/_headers', import.meta.url), 'utf8');
+
   test('sets every required security header on all paths', async () => {
-    const file = await readFile(new URL('../../public/_headers', import.meta.url), 'utf8');
-    const names = headersForAllPaths(file);
-    expect(requiredHeaders.filter((name) => !names.has(name))).toEqual([]);
+    const headers = headersFor(await read(), '/*');
+    expect(requiredHeaders.filter((name) => !headers.has(name))).toEqual([]);
+  });
+
+  test('lets browsers keep hashed build assets without asking again', async () => {
+    const headers = headersFor(await read(), '/_astro/*');
+    expect(headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
   });
 });
 
-describe('headersForAllPaths', () => {
-  test('reads only the rules for /*', () => {
+describe('headersFor', () => {
+  test('reads only the rules for the given pattern', () => {
     const file = [
       '# comment',
       '/*',
@@ -23,8 +29,11 @@ describe('headersForAllPaths', () => {
       '  ! Server',
       '  Permissions-Policy: camera=()',
     ].join('\n');
-    expect(headersForAllPaths(file)).toEqual(
-      new Set(['x-content-type-options', 'permissions-policy']),
+    expect(headersFor(file, '/*')).toEqual(
+      new Map([
+        ['x-content-type-options', 'nosniff'],
+        ['permissions-policy', 'camera=()'],
+      ]),
     );
   });
 });

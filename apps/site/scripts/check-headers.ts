@@ -30,4 +30,20 @@ for (const path of ['/', '/work', '/lighthouse']) {
     console.log(`${url.href} (${String(response.status)}) sends every security header`);
   }
 }
+// Hashed assets must be cached for good, or every page re-checks its fonts.
+const home = await (await fetchWithRetry(new URL('/', base))).text();
+const asset = /\/_astro\/[^"')\s]+/.exec(home)?.[0];
+if (asset === undefined) {
+  failed = true;
+  console.error('Found no /_astro/ asset on the home page to check caching');
+} else {
+  const cacheControl = (await fetchWithRetry(new URL(asset, base))).headers.get('cache-control');
+  if (cacheControl?.includes('immutable') === true) {
+    console.log(`${asset} is cached as immutable`);
+  } else {
+    failed = true;
+    console.error(`${asset} has cache-control: ${String(cacheControl)}`);
+  }
+}
+
 if (failed) process.exit(1);

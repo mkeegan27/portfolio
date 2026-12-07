@@ -14,18 +14,20 @@ export function missingHeaders(headers: Pick<Headers, 'has'>): string[] {
   return requiredHeaders.filter((name) => !headers.has(name));
 }
 
-/** Header names the `/*` rules in a `_headers` file set, lowercased. */
-export function headersForAllPaths(file: string): Set<string> {
-  const names = new Set<string>();
-  let inAllPaths = false;
+/** Headers the rules for one URL pattern in a `_headers` file set, keyed by lowercased name. */
+export function headersFor(file: string, pattern: string): Map<string, string> {
+  const headers = new Map<string, string>();
+  let inPattern = false;
   for (const line of file.split('\n')) {
     if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
     if (!/^\s/.test(line)) {
-      inAllPaths = line.trim() === '/*';
+      inPattern = line.trim() === pattern;
       continue;
     }
-    const name = /^\s+([^:!\s][^:]*):/.exec(line)?.[1];
-    if (inAllPaths && name !== undefined) names.add(name.trim().toLowerCase());
+    const match = /^\s+([^:!\s][^:]*):\s*(.*)$/.exec(line);
+    if (inPattern && match?.[1] !== undefined) {
+      headers.set(match[1].trim().toLowerCase(), (match[2] ?? '').trim());
+    }
   }
-  return names;
+  return headers;
 }

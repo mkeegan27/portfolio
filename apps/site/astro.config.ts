@@ -22,7 +22,12 @@ export default defineConfig({
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
+        // Cloudflare Web Analytics: Cloudflare injects its beacon, which reports to its own origin.
+        "connect-src 'self' https://cloudflareinsights.com",
       ],
+      scriptDirective: {
+        resources: ["'self'", 'https://static.cloudflareinsights.com'],
+      },
     },
   },
 });

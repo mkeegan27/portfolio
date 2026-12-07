@@ -84,3 +84,17 @@ test('shows the contact email on every page', async ({ page }) => {
     );
   }
 });
+
+test('links the colophon to the commit it was built from', async ({ page }) => {
+  await page.goto('/colophon');
+  const commit = page.getByRole('link', { name: /^[0-9a-f]{7}$/ });
+  await expect(commit).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/mkeegan27\/portfolio\/commit\/[0-9a-f]{40}$/,
+  );
+});
+
+test('leaves draft case studies out of the work list', async ({ page }) => {
+  await page.goto('/work');
+  await expect(page.getByText('Case studies are on the way.')).toBeVisible();
+});

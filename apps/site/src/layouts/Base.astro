@@ -3,6 +3,7 @@ import '../styles/global.css';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getBuildInfo } from '../lib/build-info';
 import { jsWeightMarker } from '../lib/js-weight';
+import { lighthouseMarker } from '../lib/lighthouse';
 import { themeStorageKey, themes } from '../lib/themes';
 
 interface Props {
@@ -81,6 +82,11 @@ const isCurrent = (href: string) =>
         {
           // The weight is measured after a production build, so dev has nothing to show.
           import.meta.env.DEV ? <li>js (prod only)</li> : <li set:html={jsWeightMarker} />
+        }
+        {
+          // Only the deploy job runs Lighthouse on the build, so it swaps this marker for the score
+          // or removes it. Other builds keep the comment, which renders nothing.
+          !import.meta.env.DEV && <Fragment set:html={lighthouseMarker} />
         }
         {build.number && <li>build {build.number}</li>}
         {build.commit && (

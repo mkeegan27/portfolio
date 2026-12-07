@@ -1,0 +1,11 @@
+# Hidden from search until launch (Feb 5). Delete this rule to launch.
+/*
+  X-Robots-Tag: noindex
+
+# The workers.dev copy of the site should never compete with mikekeegan.com.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+# The Lighthouse report describes the site; it isn't a page of it.
+/lighthouse
+  X-Robots-Tag: noindex

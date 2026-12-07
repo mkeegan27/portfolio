@@ -1,4 +1,4 @@
-// Static assets only: no Worker script runs. Not deployed yet.
+// Static assets only: no Worker script runs. Deployed by the `deploy` job in .github/workflows/ci.yml.
 {
   "name": "mikekeegan",
   "compatibility_date": "2026-12-05",
@@ -7,4 +7,9 @@
     "not_found_handling": "404-page",
   },
   "routes": [{ "pattern": "mikekeegan.com", "custom_domain": true }],
+  // PR previews live on workers.dev, which sends `X-Robots-Tag: noindex` (see public/_headers).
+  "workers_dev": true,
+  "preview_urls": true,
+  // `wrangler preview` needs this block even when it's empty: there are no bindings to swap out.
+  "previews": {},
 }

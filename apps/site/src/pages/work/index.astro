@@ -1,28 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
+import CaseStudyList from '../../components/CaseStudyList.astro';
+import Section from '../../components/Section.astro';
 import Base from '../../layouts/Base.astro';
-import { listCaseStudies } from '../../lib/case-studies';
-
-const caseStudies = listCaseStudies(await getCollection('work'), {
-  includeDrafts: import.meta.env.DEV,
-});
 ---
 
 <Base title="Work" description="Projects and case studies by Mike Keegan.">
-  <h1>Work</h1>
-  {caseStudies.length > 0 ? (
-    <ol class="case-studies">
-      {caseStudies.map(({ id, data }) => (
-        <li>
-          <a href={`/work/${id}`}>{data.title}</a>
-          <p>{data.summary}</p>
-          <time datetime={data.published.toISOString().slice(0, 10)}>
-            {data.published.getUTCFullYear()}
-          </time>
-        </li>
-      ))}
-    </ol>
-  ) : (
-    <p>Case studies are on the way.</p>
-  )}
+  <Section index={0} label="Work" labelAs="h1">
+    <CaseStudyList />
+  </Section>
 </Base>

@@ -1,0 +1,43 @@
+---
+import { themes } from '../lib/themes';
+
+const labels = { default: 'Default', paper: 'Paper' } satisfies Record<
+  (typeof themes)[number],
+  string
+>;
+---
+
+<div class="theme-picker" role="group" aria-label="Theme">
+  {themes.map((theme) => (
+    <button
+      type="button"
+      class="swatch"
+      data-theme-preview={theme}
+      data-theme-option={theme}
+      aria-label={labels[theme]}
+      aria-pressed="false"
+    />
+  ))}
+</div>
+
+<script>
+  import { applyTheme, currentTheme, isTheme } from '../lib/theme-store';
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
+
+  function sync() {
+    const active = currentTheme(document.documentElement);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.themeOption === active));
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const theme = button.dataset.themeOption;
+      if (isTheme(theme)) applyTheme(document.documentElement, theme);
+      sync();
+    });
+  }
+  sync();
+</script>

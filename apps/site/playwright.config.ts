@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4321;
+// Not 4321, so a running `astro dev` can't stand in for the production build.
+const port = 4322;
 
 export default defineConfig({
   testDir: 'e2e',

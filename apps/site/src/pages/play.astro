@@ -1,8 +1,10 @@
 ---
+import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Play" description="Minigames by Mike Keegan.">
-  <h1>Play</h1>
-  <p>Minigames are on the way.</p>
+  <Section index={0} label="Play" labelAs="h1">
+    <p class="placeholder">Minigames are on the way.</p>
+  </Section>
 </Base>

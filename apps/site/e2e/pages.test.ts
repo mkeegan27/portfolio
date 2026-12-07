@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { themeStorageKey, themes } from '../src/lib/themes';
 
 const pages = [
-  { path: '/', heading: 'Mike Keegan', nav: 'Home' },
+  { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/play', heading: 'Play', nav: 'Play' },
@@ -69,6 +69,27 @@ test('applies a saved theme before the page renders', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
 });
 
+test('switches theme from the header swatches and remembers it', async ({ page }) => {
+  await page.goto('/');
+  const theme = page.getByRole('group', { name: 'Theme' });
+  await theme.getByRole('button', { name: 'Paper' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+  await expect(theme.getByRole('button', { name: 'Paper' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await page.goto('/work');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Default' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+});
+
+test('shows the measured JS weight in the footer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('list', { name: 'This build' })).toContainText(/js \d+\.\d kB/);
+});
+
 test('ignores a saved theme that does not exist', async ({ page }) => {
   await saveTheme(page, 'not-a-theme');
   await page.goto('/');
@@ -87,7 +108,7 @@ test('shows the contact email on every page', async ({ page }) => {
 
 test('links the colophon to the commit it was built from', async ({ page }) => {
   await page.goto('/colophon');
-  const commit = page.getByRole('link', { name: /^[0-9a-f]{7}$/ });
+  const commit = page.getByRole('main').getByRole('link', { name: /^[0-9a-f]{7}$/ });
   await expect(commit).toHaveAttribute(
     'href',
     /^https:\/\/github\.com\/mkeegan27\/portfolio\/commit\/[0-9a-f]{40}$/,

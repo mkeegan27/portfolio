@@ -28,6 +28,8 @@ const keywords = [
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
+  // Build output is minified and generated; lint the source.
+  ignoreFiles: ['**/dist/**', '**/.astro/**', '**/.lighthouseci/**'],
   plugins: ['stylelint-declaration-strict-value', 'stylelint-plugin-use-baseline'],
   rules: {
     'plugin/use-baseline': true,

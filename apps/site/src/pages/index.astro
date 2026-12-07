@@ -1,8 +1,18 @@
 ---
+import CaseStudyList from '../components/CaseStudyList.astro';
+import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base title="Mike Keegan" description="Mike Keegan, front-end engineer.">
-  <h1>Mike Keegan</h1>
-  <p>Front-end engineer.</p>
+  <Section index={0} label="Intro" labelAs="p">
+    <h1 class="display">Mike Keegan</h1>
+    <p class="lede">Front-end engineer.</p>
+  </Section>
+  <Section index={1} label="Work">
+    <CaseStudyList />
+  </Section>
+  <Section index={2} label="Craft">
+    <p class="placeholder">The first components are on the way.</p>
+  </Section>
 </Base>

@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import ThemePicker from '../components/ThemePicker.astro';
+import { getBuildInfo } from '../lib/build-info';
+import { jsWeightMarker } from '../lib/js-weight';
 import { themeStorageKey, themes } from '../lib/themes';
 
 interface Props {
@@ -12,8 +15,10 @@ const pageTitle = title === 'Mike Keegan' ? title : `${title} · Mike Keegan`;
 // With `build.format: 'file'`, the build sees `/work.html` and `/index.html`; the public URLs are `/work` and `/`.
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
 
+const build = getBuildInfo(process.env);
+const repo = 'https://github.com/mkeegan27/portfolio';
+
 const nav = [
-  { href: '/', label: 'Home' },
   { href: '/work', label: 'Work' },
   { href: '/craft', label: 'Craft' },
   { href: '/play', label: 'Play' },
@@ -50,6 +55,9 @@ const isCurrent = (href: string) =>
     </a>
     <header class="site-header">
       <nav aria-label="Main">
+        <a class="site-name" href="/" aria-current={isCurrent('/') ? 'page' : undefined}>
+          Mike Keegan
+        </a>
         <ul>
           {nav.map(({ href, label }) => (
             <li>
@@ -60,14 +68,24 @@ const isCurrent = (href: string) =>
           ))}
         </ul>
       </nav>
+      <ThemePicker />
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
-      <p>
-        <a href="mailto:hi@mikekeegan.com">hi@mikekeegan.com</a>
-      </p>
+      <a class="contact" href="mailto:hi@mikekeegan.com">
+        hi@mikekeegan.com
+      </a>
+      <ul class="build-facts" aria-label="This build">
+        <li set:html={jsWeightMarker} />
+        {build.number && <li>build {build.number}</li>}
+        {build.commit && (
+          <li>
+            <a href={`${repo}/commit/${build.commit}`}>{build.commit.slice(0, 7)}</a>
+          </li>
+        )}
+      </ul>
     </footer>
   </body>
 </html>

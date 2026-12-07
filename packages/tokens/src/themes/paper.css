@@ -1,6 +1,7 @@
 /* Paper: warm and serif. Always light, whatever the OS color scheme. */
 @layer mikekeegan {
-  :root[data-theme='paper'] {
+  :root[data-theme='paper'],
+  [data-theme-preview='paper'] {
     color-scheme: light;
 
     --color-background: var(--palette-sand-50);

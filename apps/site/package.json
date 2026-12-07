@@ -1,0 +1,28 @@
+{
+  "name": "@mikekeegan/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.16.1",
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "@mikekeegan/tokens": "workspace:*",
+    "astro": "7.4.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

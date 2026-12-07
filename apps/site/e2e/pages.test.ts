@@ -1,0 +1,86 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { themeStorageKey, themes } from '../src/lib/themes';
+
+const pages = [
+  { path: '/', heading: 'Mike Keegan', nav: 'Home' },
+  { path: '/work', heading: 'Work', nav: 'Work' },
+  { path: '/craft', heading: 'Craft', nav: 'Craft' },
+  { path: '/play', heading: 'Play', nav: 'Play' },
+  { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
+];
+
+async function expectNoAxeViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+}
+
+async function saveTheme(page: Page, theme: string) {
+  await page.addInitScript(
+    ([key, value]) => {
+      localStorage.setItem(key, value);
+    },
+    [themeStorageKey, theme] as const,
+  );
+}
+
+for (const { path, heading, nav } of pages) {
+  test.describe(path, () => {
+    test('shows the page heading and marks its nav link as current', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      const current = page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: nav });
+      await expect(current).toHaveAttribute('aria-current', 'page');
+    });
+
+    for (const theme of themes) {
+      for (const colorScheme of ['light', 'dark'] as const) {
+        test(`has no axe violations in the ${theme} theme, ${colorScheme} mode`, async ({
+          page,
+        }) => {
+          await page.emulateMedia({ colorScheme });
+          await saveTheme(page, theme);
+          await page.goto(path);
+          await expectNoAxeViolations(page);
+        });
+      }
+    }
+
+    test('has no axe violations in forced colors', async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await page.goto(path);
+      await expectNoAxeViolations(page);
+    });
+
+    test('runs no animations with reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await expectNoAxeViolations(page);
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+  });
+}
+
+test('applies a saved theme before the page renders', async ({ page }) => {
+  await saveTheme(page, 'paper');
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+});
+
+test('ignores a saved theme that does not exist', async ({ page }) => {
+  await saveTheme(page, 'not-a-theme');
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+});
+
+test('shows the contact email on every page', async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: 'hi@mikekeegan.com' })).toHaveAttribute(
+      'href',
+      'mailto:hi@mikekeegan.com',
+    );
+  }
+});

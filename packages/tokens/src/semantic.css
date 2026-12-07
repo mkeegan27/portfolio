@@ -1,0 +1,57 @@
+/*
+ * Semantic tokens: what components read, and the only tokens a theme preset changes.
+ * These values are the Default theme.
+ */
+@layer mikekeegan {
+  :root {
+    color-scheme: light dark;
+
+    --color-background: var(--palette-gray-50);
+    --color-surface: var(--palette-gray-100);
+    --color-text: var(--palette-gray-900);
+    --color-text-muted: var(--palette-gray-700);
+    --color-border: var(--palette-gray-300);
+    --color-accent: var(--palette-blue-600);
+    --color-focus: var(--palette-blue-600);
+    --font-body: var(--font-stack-sans);
+    --font-heading: var(--font-stack-sans);
+    --font-code: var(--font-stack-mono);
+    --text-small: var(--size-0);
+    --text-body: var(--size-1);
+    --text-large: var(--size-2);
+    --text-heading: var(--size-3);
+    --text-display: var(--size-4);
+    --leading-body: 1.6;
+    --leading-heading: 1.15;
+    --space-1: var(--scale-1);
+    --space-2: var(--scale-2);
+    --space-3: var(--scale-3);
+    --space-4: var(--scale-4);
+    --space-5: var(--scale-5);
+    --space-6: var(--scale-6);
+    --radius-small: var(--round-1);
+    --radius-medium: var(--round-2);
+    --duration-short: var(--time-1);
+    --duration-medium: var(--time-2);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background: var(--palette-gray-950);
+      --color-surface: var(--palette-gray-900);
+      --color-text: var(--palette-gray-50);
+      --color-text-muted: var(--palette-gray-300);
+      --color-border: var(--palette-gray-800);
+      --color-accent: var(--palette-blue-300);
+      --color-focus: var(--palette-blue-300);
+    }
+  }
+
+  /* The OS setting wins over any preset, so durations are the one place motion is turned off. */
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-short: 0s;
+      --duration-medium: 0s;
+    }
+  }
+}

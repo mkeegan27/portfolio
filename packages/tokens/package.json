@@ -1,0 +1,21 @@
+{
+  "name": "@mikekeegan/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens and theme presets as CSS custom properties.",
+  "type": "module",
+  "exports": {
+    ".": "./src/tokens.css"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

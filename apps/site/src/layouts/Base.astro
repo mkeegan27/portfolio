@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import { themeStorageKey, themes } from '../lib/themes';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title === 'Mike Keegan' ? title : `${title} · Mike Keegan`;
+// With `build.format: 'file'`, the build sees `/work.html` and `/index.html`; the public URLs are `/work` and `/`.
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/work', label: 'Work' },
+  { href: '/craft', label: 'Craft' },
+  { href: '/play', label: 'Play' },
+  { href: '/colophon', label: 'Colophon' },
+];
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Inline and blocking on purpose: the saved theme has to be set before first paint. -->
+    <script is:inline define:vars={{ themeStorageKey, themes }}>
+      try {
+        const saved = localStorage.getItem(themeStorageKey);
+        if (saved !== 'default' && themes.includes(saved)) {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {
+        // Storage can be blocked; the default theme still works.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <nav aria-label="Main">
+        <ul>
+          {nav.map(({ href, label }) => (
+            <li>
+              <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>
+        <a href="mailto:hi@mikekeegan.com">hi@mikekeegan.com</a>
+      </p>
+    </footer>
+  </body>
+</html>

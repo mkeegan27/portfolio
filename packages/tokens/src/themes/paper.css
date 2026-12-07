@@ -1,0 +1,18 @@
+/* Paper: warm and serif. Always light, whatever the OS color scheme. */
+@layer mikekeegan {
+  :root[data-theme='paper'] {
+    color-scheme: light;
+
+    --color-background: var(--palette-sand-50);
+    --color-surface: var(--palette-sand-200);
+    --color-text: var(--palette-sand-900);
+    --color-text-muted: var(--palette-sand-800);
+    --color-border: var(--palette-sand-200);
+    --color-accent: var(--palette-rust-700);
+    --color-focus: var(--palette-rust-700);
+    --font-body: var(--font-stack-serif);
+    --font-heading: var(--font-stack-serif);
+    --radius-small: var(--round-1);
+    --radius-medium: var(--round-1);
+  }
+}

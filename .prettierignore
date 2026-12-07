@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist/
+.astro/
+.lighthouseci/
+playwright-report/
+test-results/

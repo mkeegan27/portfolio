@@ -1,0 +1,10 @@
+// Static assets only: no Worker script runs. Not deployed yet.
+{
+  "name": "mikekeegan",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "mikekeegan.com", "custom_domain": true }],
+}

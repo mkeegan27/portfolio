@@ -1,0 +1,40 @@
+/*
+ * Primitives: the raw palette and scales. Only semantic tokens read these;
+ * components and themes never do.
+ */
+@layer mikekeegan {
+  :root {
+    --palette-gray-50: oklch(98.5% 0.002 260deg);
+    --palette-gray-100: oklch(96% 0.004 260deg);
+    --palette-gray-300: oklch(87% 0.008 260deg);
+    --palette-gray-700: oklch(37% 0.014 260deg);
+    --palette-gray-800: oklch(27% 0.012 260deg);
+    --palette-gray-900: oklch(20% 0.01 260deg);
+    --palette-gray-950: oklch(15% 0.008 260deg);
+    --palette-blue-300: oklch(78% 0.1 255deg);
+    --palette-blue-600: oklch(50% 0.17 255deg);
+    --palette-sand-50: oklch(97% 0.015 85deg);
+    --palette-sand-200: oklch(90% 0.025 80deg);
+    --palette-sand-800: oklch(32% 0.03 60deg);
+    --palette-sand-900: oklch(24% 0.025 55deg);
+    --palette-rust-700: oklch(48% 0.13 40deg);
+    --font-stack-sans: system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
+    --font-stack-serif: charter, 'Bitstream Charter', 'Iowan Old Style', georgia, serif;
+    --font-stack-mono: ui-monospace, 'SF Mono', menlo, consolas, monospace;
+    --size-0: 0.875rem;
+    --size-1: 1rem;
+    --size-2: 1.25rem;
+    --size-3: 1.75rem;
+    --size-4: 2.5rem;
+    --scale-1: 0.25rem;
+    --scale-2: 0.5rem;
+    --scale-3: 1rem;
+    --scale-4: 1.5rem;
+    --scale-5: 2.5rem;
+    --scale-6: 4rem;
+    --round-1: 0.25rem;
+    --round-2: 0.75rem;
+    --time-1: 120ms;
+    --time-2: 240ms;
+  }
+}

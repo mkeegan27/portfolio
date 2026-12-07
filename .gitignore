@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+.astro/
+.lighthouseci/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local planning and assistant context (never committed)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Environment and secrets
+.env
+.env.*
+.dev.vars
+.wrangler/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log

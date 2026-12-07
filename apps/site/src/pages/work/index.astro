@@ -1,0 +1,11 @@
+---
+import CaseStudyList from '../../components/CaseStudyList.astro';
+import Section from '../../components/Section.astro';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Work" description="Projects and case studies by Mike Keegan.">
+  <Section index={0} label="Work" labelAs="h1">
+    <CaseStudyList />
+  </Section>
+</Base>

@@ -1,0 +1,17 @@
+/* Ink: dark, monospaced and warm. Always dark, whatever the OS color scheme. */
+@layer mikekeegan {
+  :root[data-theme='ink'],
+  [data-theme-preview='ink'] {
+    color-scheme: dark;
+
+    --color-background: var(--palette-ink-950);
+    --color-surface: var(--palette-ink-900);
+    --color-text: var(--palette-ink-50);
+    --color-text-muted: var(--palette-ink-200);
+    --color-border: var(--palette-ink-800);
+    --color-accent: var(--palette-amber-300);
+    --color-focus: var(--palette-amber-300);
+    --font-body: var(--font-stack-mono);
+    --font-heading: var(--font-stack-mono);
+  }
+}

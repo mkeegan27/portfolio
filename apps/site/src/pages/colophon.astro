@@ -1,11 +1,60 @@
 ---
+import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
+import { budgets } from '../lib/budgets';
+import { getBuildInfo } from '../lib/build-info';
+
+const build = getBuildInfo(process.env);
+const repo = 'https://github.com/mkeegan27/portfolio';
 ---
 
 <Base title="Colophon" description="How this site is built.">
-  <h1>Colophon</h1>
-  <p>
-    Built with Astro, React islands and plain CSS with design tokens, and hosted on Cloudflare
-    Workers.
-  </p>
+  <Section index={0} label="Colophon" labelAs="h1">
+    <p class="lede">
+      Built with Astro, React islands and plain CSS with design tokens, and hosted on Cloudflare
+      Workers.
+    </p>
+  </Section>
+  <Section index={1} label="Budgets">
+    <dl class="facts">
+      <dt>Lighthouse performance</dt>
+      <dd>at least {budgets.performance}</dd>
+      <dt>Largest contentful paint</dt>
+      <dd>at most {budgets.lcpSeconds} s</dd>
+      <dt>Cumulative layout shift</dt>
+      <dd>at most {budgets.cls}</dd>
+      <dt>Total blocking time</dt>
+      <dd>at most {budgets.tbtMs} ms</dd>
+      <dt>JavaScript per page</dt>
+      <dd>at most {budgets.scriptKb} kB</dd>
+      <dt>Fonts</dt>
+      <dd>at most {budgets.fontKb} kB</dd>
+    </dl>
+  </Section>
+  <Section index={2} label="This build">
+    <dl class="facts">
+      {build.number && (
+        <>
+          <dt>Build</dt>
+          <dd>{build.number}</dd>
+        </>
+      )}
+      {build.commit && (
+        <>
+          <dt>Commit</dt>
+          <dd>
+            <a href={`${repo}/commit/${build.commit}`}>
+              <code>{build.commit.slice(0, 7)}</code>
+            </a>
+          </dd>
+        </>
+      )}
+      <dt>Built</dt>
+      <dd>
+        <time datetime={build.builtAt.toISOString()}>
+          {build.builtAt.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+        </time>
+      </dd>
+    </dl>
+  </Section>
 </Base>

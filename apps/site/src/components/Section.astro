@@ -1,0 +1,23 @@
+---
+interface Props {
+  index: number;
+  label: string;
+  /** The label is the section's heading unless it's `p`, which hides it from assistive technology. */
+  labelAs?: 'h1' | 'h2' | 'p';
+}
+
+const { index, label, labelAs: Label = 'h2' } = Astro.props;
+const number = String(index).padStart(2, '0');
+---
+
+<section class="section">
+  <Label class="section-label" aria-hidden={Label === 'p' ? 'true' : undefined}>
+    <span class="section-index" aria-hidden="true">
+      {number} /
+    </span>
+    {label}
+  </Label>
+  <div class="section-body">
+    <slot />
+  </div>
+</section>

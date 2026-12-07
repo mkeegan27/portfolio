@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import { listCaseStudies } from '../lib/case-studies';
+
+const caseStudies = listCaseStudies(await getCollection('work'), {
+  includeDrafts: import.meta.env.DEV,
+});
+---
+
+{caseStudies.length > 0 ? (
+  <ol class="case-studies">
+    {caseStudies.map(({ id, data }) => (
+      <li>
+        <a class="case-study-link" href={`/work/${id}`}>
+          {data.title}
+        </a>
+        <span class="meta">
+          <time datetime={data.published.toISOString().slice(0, 10)}>
+            {data.published.getUTCFullYear()}
+          </time>
+        </span>
+        <p>{data.summary}</p>
+      </li>
+    ))}
+  </ol>
+) : (
+  <p class="placeholder">Case studies are on the way.</p>
+)}

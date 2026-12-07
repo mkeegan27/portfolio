@@ -1,0 +1,17 @@
+/* Signal: stark black on white, one loud accent, square corners. Always light. */
+@layer mikekeegan {
+  :root[data-theme='signal'],
+  [data-theme-preview='signal'] {
+    color-scheme: light;
+
+    --color-background: var(--palette-white);
+    --color-surface: var(--palette-neutral-100);
+    --color-text: var(--palette-black);
+    --color-text-muted: var(--palette-neutral-600);
+    --color-border: var(--palette-neutral-300);
+    --color-accent: var(--palette-orange-600);
+    --color-focus: var(--palette-orange-600);
+    --radius-small: var(--round-0);
+    --radius-medium: var(--round-0);
+  }
+}

@@ -26,6 +26,11 @@ describe('tokens', () => {
     expect(notSemantic).toEqual([]);
   });
 
+  test.each(themes)('$file can be previewed on a single element', ({ file }) => {
+    const name = file.replace(/\.css$/, '');
+    expect(read(`themes/${file}`)).toContain(`[data-theme-preview='${name}']`);
+  });
+
   test('loads every theme preset', () => {
     const entry = read('tokens.css');
     for (const { file } of themes) {

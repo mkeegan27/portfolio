@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync": "astro sync",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

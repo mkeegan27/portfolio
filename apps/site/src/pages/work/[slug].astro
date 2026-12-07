@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Section from '../../components/Section.astro';
+import Base from '../../layouts/Base.astro';
+import { listCaseStudies } from '../../lib/case-studies';
+
+export const getStaticPaths = (async () => {
+  const caseStudies = listCaseStudies(await getCollection('work'), {
+    includeDrafts: import.meta.env.DEV,
+  });
+  return caseStudies.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'work'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.summary}>
+  <Section index={0} label="Work" labelAs="p">
+    <article class="prose">
+      <h1 class="display">{entry.data.title}</h1>
+      <p class="meta">
+        <time datetime={entry.data.published.toISOString().slice(0, 10)}>
+          {entry.data.published.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+        </time>
+      </p>
+      <Content />
+    </article>
+  </Section>
+</Base>

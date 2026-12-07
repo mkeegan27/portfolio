@@ -1,9 +1,11 @@
 /*
  * Semantic tokens: what components read, and the only tokens a theme preset changes.
- * These values are the Default theme.
+ * These values are the Default theme. `data-theme-preview` scopes a theme to one element,
+ * so a swatch or preview card can show a theme other than the page's.
  */
 @layer mikekeegan {
-  :root {
+  :root,
+  [data-theme-preview='default'] {
     color-scheme: light dark;
 
     --color-background: var(--palette-gray-50);
@@ -36,7 +38,8 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root,
+    [data-theme-preview='default'] {
       --color-background: var(--palette-gray-950);
       --color-surface: var(--palette-gray-900);
       --color-text: var(--palette-gray-50);

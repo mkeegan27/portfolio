@@ -13,7 +13,7 @@
     "dev": "pnpm --filter @mikekeegan/site dev",
     "build": "pnpm -r build",
     "lint": "pnpm lint:js && pnpm lint:css",
-    "lint:js": "eslint . --max-warnings 0",
+    "lint:js": "pnpm --filter @mikekeegan/site sync && eslint . --max-warnings 0",
     "lint:css": "stylelint \"**/*.{css,astro}\" --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

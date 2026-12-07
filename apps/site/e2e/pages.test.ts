@@ -2,12 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { themeStorageKey, themes } from '../src/lib/themes';
 
-const pages = [
-  { path: '/', heading: 'Mike Keegan', nav: 'Home' },
+const pages: { path: string; heading: string; nav?: string }[] = [
+  { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/play', heading: 'Play', nav: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
+  // Any unknown URL serves the 404 page, which has no nav link of its own.
+  { path: '/no-such-page', heading: 'Page not found' },
 ];
 
 async function expectNoAxeViolations(page: Page) {
@@ -26,13 +28,18 @@ async function saveTheme(page: Page, theme: string) {
 
 for (const { path, heading, nav } of pages) {
   test.describe(path, () => {
-    test('shows the page heading and marks its nav link as current', async ({ page }) => {
+    test('shows the page heading and marks the right nav link as current', async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      const current = page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('link', { name: nav });
-      await expect(current).toHaveAttribute('aria-current', 'page');
+      const navigation = page.getByRole('navigation', { name: 'Main' });
+      if (nav === undefined) {
+        await expect(navigation.locator('[aria-current]')).toHaveCount(0);
+      } else {
+        await expect(navigation.getByRole('link', { name: nav })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+      }
     });
 
     for (const theme of themes) {
@@ -69,6 +76,27 @@ test('applies a saved theme before the page renders', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
 });
 
+test('switches theme from the header swatches and remembers it', async ({ page }) => {
+  await page.goto('/');
+  const theme = page.getByRole('group', { name: 'Theme' });
+  await theme.getByRole('button', { name: 'Paper' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+  await expect(theme.getByRole('button', { name: 'Paper' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await page.goto('/work');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Default' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+});
+
+test('shows the measured JS weight in the footer', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('list', { name: 'This build' })).toContainText(/js \d+\.\d kB/);
+});
+
 test('ignores a saved theme that does not exist', async ({ page }) => {
   await saveTheme(page, 'not-a-theme');
   await page.goto('/');
@@ -83,4 +111,18 @@ test('shows the contact email on every page', async ({ page }) => {
       'mailto:hi@mikekeegan.com',
     );
   }
+});
+
+test('links the colophon to the commit it was built from', async ({ page }) => {
+  await page.goto('/colophon');
+  const commit = page.getByRole('main').getByRole('link', { name: /^[0-9a-f]{7}$/ });
+  await expect(commit).toHaveAttribute(
+    'href',
+    /^https:\/\/github\.com\/mkeegan27\/portfolio\/commit\/[0-9a-f]{40}$/,
+  );
+});
+
+test('leaves draft case studies out of the work list', async ({ page }) => {
+  await page.goto('/work');
+  await expect(page.getByText('Case studies are on the way.')).toBeVisible();
 });

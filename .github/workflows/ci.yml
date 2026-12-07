@@ -117,3 +117,11 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: pnpm check-headers "$URL"
+      # Lighthouse loads one page cold on a local server. This browses the real deploy, page to
+      # page, so it catches layout shift, refetched assets and console errors that only show there.
+      - run: pnpm --filter @mikekeegan/site exec playwright install --with-deps chromium
+      - name: Browse the live site
+        working-directory: apps/site
+        env:
+          LIVE_URL: ${{ steps.deploy.outputs.url }}
+        run: pnpm test:live

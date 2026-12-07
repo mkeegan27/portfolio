@@ -14,7 +14,7 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Hidden from search until launch (Feb 5). Delete this rule to launch.
+# Hidden from search until launch. Delete this rule to launch.
 /*
   X-Robots-Tag: noindex
 

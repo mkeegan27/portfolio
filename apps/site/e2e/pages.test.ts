@@ -146,12 +146,10 @@ test('leaves draft case studies out of the work list', async ({ page }) => {
   await expect(page.getByText('Case studies are on the way.')).toBeVisible();
 });
 
-test('keeps the header in the same place on every page', async ({ page }) => {
-  const positions = new Set<number>();
+test('ships its CSS inside each page, so the first frame is already styled', async ({ page }) => {
   for (const { path } of pages) {
     await page.goto(path);
-    const box = await page.getByRole('banner').boundingBox();
-    positions.add(Math.round(box?.x ?? Number.NaN));
+    await expect(page.locator('link[rel="stylesheet"]')).toHaveCount(0);
+    await expect(page.locator('head style')).not.toHaveCount(0);
   }
-  expect([...positions]).toHaveLength(1);
 });

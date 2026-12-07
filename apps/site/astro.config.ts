@@ -6,7 +6,12 @@ export default defineConfig({
   site: 'https://mikekeegan.com',
   // `/work` rather than `/work/`: Workers static assets serves `work.html` at `/work`.
   trailingSlash: 'never',
-  build: { format: 'file' },
+  build: {
+    format: 'file',
+    // The CSS is about 2 kB gzipped. Inlining it means the first frame is always styled: Chrome
+    // painted the page once without the external stylesheet, then shifted everything into place.
+    inlineStylesheets: 'always',
+  },
   integrations: [react(), jsWeight()],
   // Static pages can't send headers per build, so Astro hashes every inline script and style into
   // a CSP meta tag. Directives a meta tag can't carry, like frame-ancestors, are in public/_headers.

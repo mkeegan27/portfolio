@@ -4,15 +4,25 @@ import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Mike Keegan" description="Mike Keegan, front-end engineer.">
+<Base
+  title="Mike Keegan"
+  description="Mike Keegan, frontend engineer building smooth, inventive UX for people with complex workflows."
+>
   <Section index={0} label="Intro" labelAs="p">
     <h1 class="display">Mike Keegan</h1>
-    <p class="lede">Front-end engineer.</p>
+    <p class="lede">
+      I'm Mike, a frontend engineer. I build smooth, inventive UX for people with complex workflows,
+      and I've spent 8 years doing it at Google, Chewy and Constant Contact. I love prototyping, so
+      this is where I try things out.
+    </p>
   </Section>
   <Section index={1} label="Work">
     <CaseStudyList />
   </Section>
   <Section index={2} label="Craft">
-    <p class="placeholder">The first components are on the way.</p>
+    <p>Small, focused components for problems I keep running into.</p>
+    <p>
+      <a href="/craft">See Craft</a>
+    </p>
   </Section>
 </Base>

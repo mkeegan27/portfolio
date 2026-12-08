@@ -141,9 +141,14 @@ test('links the colophon to the commit it was built from', async ({ page }) => {
   );
 });
 
-test('leaves draft case studies out of the work list', async ({ page }) => {
+test('links a project without a written case study to the project itself', async ({ page }) => {
   await page.goto('/work');
-  await expect(page.getByText('Case studies are on the way.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sports parity' })).toHaveAttribute(
+    'href',
+    'https://parity.mikekeegan.com',
+  );
+  const response = await page.goto('/work/sports-parity');
+  expect(response?.status()).toBe(404);
 });
 
 test('ships its CSS inside each page, so the first frame is already styled', async ({ page }) => {

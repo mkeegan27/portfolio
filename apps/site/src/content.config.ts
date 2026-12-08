@@ -10,6 +10,9 @@ const work = defineCollection({
     published: z.coerce.date(),
     // Drafts render in `astro dev` only, so a case study can be written in place before it ships.
     draft: z.boolean().default(false),
+    // The project itself, when it lives somewhere you can open. Until the case study is written
+    // (an empty body), the listing links here instead.
+    url: z.url().optional(),
   }),
 });
 

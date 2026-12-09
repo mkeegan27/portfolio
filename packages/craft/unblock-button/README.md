@@ -2,14 +2,37 @@
 
 A button that can't be disabled without saying why, and that always does something when pressed: it moves focus to the field that blocks it, or offers an action that fixes the problem.
 
-## In plain HTML
+## Install
 
-Load the script and the CSS, then wrap a normal button. With JavaScript off, it's just the button.
+```sh
+npm install @mikekeegan/unblock-button
+```
+
+```js
+import { defineUnblockButton } from '@mikekeegan/unblock-button';
+import '@mikekeegan/unblock-button/unblock-button.css';
+
+defineUnblockButton();
+```
+
+Without a build step, load it from a CDN:
 
 ```html
-<link rel="stylesheet" href="unblock-button.css" />
-<script type="module" src="unblock-button.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@mikekeegan/unblock-button/src/unblock-button.css"
+/>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@mikekeegan/unblock-button/dist/unblock-button.js"
+></script>
+```
 
+## In plain HTML
+
+Wrap a normal button. With JavaScript off, it's just the button.
+
+```html
 <!-- In a form, it reads the form's own validation: no attributes needed. -->
 <form>
   <label for="name">Full name</label>
@@ -78,4 +101,4 @@ Every word it shows comes from you, except two English defaults you can replace:
 
 ## Theming
 
-Override the `--unblock-button-*` custom properties. They default to the semantic tokens in `@mikekeegan/tokens`.
+Override the `--unblock-button-*` custom properties. They default to the semantic tokens in `@mikekeegan/tokens`, and to system colors on a page without them.

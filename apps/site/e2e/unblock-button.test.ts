@@ -64,4 +64,31 @@ test.describe('unblock button on /craft', () => {
     await renew.pressAction();
     await expect(group.getByRole('status')).toContainText('remind you');
   });
+
+  test("marks an unavailable button with a dashed outline the page's styles can't remove", async ({
+    page,
+  }) => {
+    const submit = page.getByRole('form', { name: 'Blocked by the form' }).getByRole('button', {
+      name: 'Submit',
+    });
+    await expect(submit).toHaveCSS('outline-style', 'dashed');
+  });
+
+  test('starts the form over', async ({ page }) => {
+    const form = page.getByRole('form', { name: 'Blocked by the form' });
+    const submit = unblockButtonPlaywright(form.locator('unblock-button'));
+    await submit.press();
+    await form.getByRole('textbox', { name: 'Full name' }).fill('Sam Rivera');
+    await form.getByRole('textbox', { name: 'Licence number' }).fill('D123-4567');
+    await submit.press();
+    await expect(form.getByRole('status')).toContainText('Submitted');
+
+    await form.getByRole('button', { name: 'Start over' }).click();
+    await expect(form.getByRole('status')).toHaveText('');
+    await expect(form.getByRole('textbox', { name: 'Full name' })).toHaveValue('');
+    await expect(form.getByRole('textbox', { name: 'Full name' })).toHaveAccessibleDescription(
+      'As it appears on your licence.',
+    );
+    await expect.poll(() => submit.reason()).toBe('2 things left');
+  });
 });

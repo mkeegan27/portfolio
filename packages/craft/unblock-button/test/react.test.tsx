@@ -3,25 +3,23 @@ import { act, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { explainedButtonDom } from '../src/index';
-import { ExplainedButton } from '../src/react';
+import { unblockButtonDom } from '../src/index';
+import { UnblockButton } from '../src/react';
 
 afterEach(() => {
   document.body.replaceChildren();
 });
 
 function adapter() {
-  const root = document.querySelector<HTMLElement>('explained-button');
+  const root = document.querySelector<HTMLElement>('unblock-button');
   if (!root) throw new Error('Nothing rendered');
-  return explainedButtonDom(root);
+  return unblockButtonDom(root);
 }
 
-describe('ExplainedButton', () => {
+describe('UnblockButton', () => {
   test('renders a working button on the server', () => {
     const html = renderToString(
-      <ExplainedButton disabled={{ reason: 'Add a title.', fix: '#title' }}>
-        Publish
-      </ExplainedButton>,
+      <UnblockButton disabled={{ reason: 'Add a title.', fix: '#title' }}>Publish</UnblockButton>,
     );
     expect(html).toContain('disabled-reason="Add a title."');
     expect(html).toContain('<button type="button">Publish</button>');
@@ -29,9 +27,7 @@ describe('ExplainedButton', () => {
 
   test('explains why the button is unavailable', async () => {
     render(
-      <ExplainedButton disabled={{ reason: 'Add a title.', fix: '#title' }}>
-        Publish
-      </ExplainedButton>,
+      <UnblockButton disabled={{ reason: 'Add a title.', fix: '#title' }}>Publish</UnblockButton>,
     );
     await act(() => Promise.resolve());
     expect(await adapter().isUnavailable()).toBe(true);
@@ -42,12 +38,12 @@ describe('ExplainedButton', () => {
     const onClick = vi.fn();
     const onPress = vi.fn();
     render(
-      <ExplainedButton
+      <UnblockButton
         onClick={onClick}
         disabled={{ reason: 'Paused for maintenance.', action: { label: 'Notify me', onPress } }}
       >
         Publish
-      </ExplainedButton>,
+      </UnblockButton>,
     );
     await act(() => Promise.resolve());
     await adapter().press();
@@ -61,7 +57,7 @@ describe('ExplainedButton', () => {
     render(
       <>
         <input ref={field} aria-label="Title" />
-        <ExplainedButton disabled={{ reason: 'Add a title.', fix: field }}>Publish</ExplainedButton>
+        <UnblockButton disabled={{ reason: 'Add a title.', fix: field }}>Publish</UnblockButton>
       </>,
     );
     await act(() => Promise.resolve());
@@ -69,9 +65,18 @@ describe('ExplainedButton', () => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Title' }));
   });
 
+  test('passes translated counts through to the element', () => {
+    const html = renderToString(
+      <UnblockButton remaining={{ one: '{count} cosa', other: '{count} cosas' }}>
+        Enviar
+      </UnblockButton>,
+    );
+    expect(html).toContain('disabled-remaining-other="{count} cosas"');
+  });
+
   test('runs onClick when available', async () => {
     const onClick = vi.fn();
-    render(<ExplainedButton onClick={onClick}>Publish</ExplainedButton>);
+    render(<UnblockButton onClick={onClick}>Publish</UnblockButton>);
     await act(() => Promise.resolve());
     await adapter().press();
     expect(onClick).toHaveBeenCalledOnce();

@@ -241,12 +241,12 @@ importers:
       '@astrojs/react':
         specifier: 7.1.9
         version: 7.1.9(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1))
-      '@mikekeegan/explained-button':
-        specifier: workspace:*
-        version: link:../../packages/craft/explained-button
       '@mikekeegan/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@mikekeegan/unblock-button':
+        specifier: workspace:*
+        version: link:../../packages/craft/unblock-button
       astro:
         specifier: 7.4.14
         version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)
@@ -279,7 +279,7 @@ importers:
         specifier: 4.171.0
         version: 4.171.0(@types/node@26.6.11)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(yaml@2.9.1)))
 
-  packages/craft/explained-button:
+  packages/craft/unblock-button:
     devDependencies:
       '@mikekeegan/test-adapter':
         specifier: workspace:*

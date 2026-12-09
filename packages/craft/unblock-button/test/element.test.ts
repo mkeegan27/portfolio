@@ -2,12 +2,12 @@
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import {
   actionEvent,
-  defineExplainedButton,
-  explainedButtonDom,
-  type ExplainedButtonElement,
+  defineUnblockButton,
+  unblockButtonDom,
+  type UnblockButtonElement,
 } from '../src/index';
 
-beforeAll(defineExplainedButton);
+beforeAll(defineUnblockButton);
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -18,9 +18,9 @@ afterEach(() => {
 async function render(html: string) {
   document.body.innerHTML = html;
   await new Promise((resolve) => setTimeout(resolve));
-  const root = document.querySelector<ExplainedButtonElement>('explained-button');
-  if (!root) throw new Error('No <explained-button> in the markup');
-  return { root, button: explainedButtonDom(root) };
+  const root = document.querySelector<UnblockButtonElement>('unblock-button');
+  if (!root) throw new Error('No <unblock-button> in the markup');
+  return { root, button: unblockButtonDom(root) };
 }
 
 function type(id: string, value: string) {
@@ -32,9 +32,9 @@ function type(id: string, value: string) {
 describe('with a reason and a field to fix', () => {
   const markup = `
     <label for="title">Title</label><input id="title">
-    <explained-button disabled-reason="Add a title to publish." disabled-fix="#title">
+    <unblock-button disabled-reason="Add a title to publish." disabled-fix="#title">
       <button type="button">Publish</button>
-    </explained-button>`;
+    </unblock-button>`;
 
   test('tells assistive technology why the button is unavailable', async () => {
     const { root, button } = await render(markup);
@@ -81,9 +81,9 @@ describe('with a reason and a field to fix', () => {
   test('focuses a field passed as an element instead of a selector', async () => {
     const { root, button } = await render(`
       <input id="other" aria-label="Other">
-      <explained-button disabled-reason="Fill in the other field.">
+      <unblock-button disabled-reason="Fill in the other field.">
         <button type="button">Go</button>
-      </explained-button>`);
+      </unblock-button>`);
     root.fixElement = document.getElementById('other');
     await button.press();
     expect(document.activeElement?.id).toBe('other');
@@ -92,9 +92,9 @@ describe('with a reason and a field to fix', () => {
 
 describe('with a reason and an action', () => {
   const markup = `
-    <explained-button disabled-reason="Only owners can delete this project." disabled-action="Ask an owner">
+    <unblock-button disabled-reason="Only owners can delete this project." disabled-action="Ask an owner">
       <button type="button">Delete project</button>
-    </explained-button>`;
+    </unblock-button>`;
 
   test('offers the action and moves focus to it when pressed', async () => {
     const { button } = await render(markup);
@@ -153,7 +153,7 @@ describe('inside a form, with no reason given', () => {
     <form>
       <label for="name">Full name</label><input id="name" required>
       <label for="licence">Licence number</label><input id="licence" required>
-      <explained-button><button>Submit</button></explained-button>
+      <unblock-button><button>Submit</button></unblock-button>
     </form>`;
 
   test('counts the fields left to fill', async () => {
@@ -206,27 +206,60 @@ describe('inside a form, with no reason given', () => {
   });
 });
 
+describe('in another language', () => {
+  const form = (attributes: string, lang = 'es') => `
+    <form lang="${lang}">
+      <input aria-label="Nombre" required>
+      <input aria-label="Licencia" required>
+      <input aria-label="Fecha" required>
+      <unblock-button ${attributes}><button>Enviar</button></unblock-button>
+    </form>`;
+
+  test('says how many things are left in the words a team gives it', async () => {
+    const { button } = await render(form('disabled-remaining="Faltan {count} cosas"'));
+    expect(await button.reason()).toBe('Faltan 3 cosas');
+  });
+
+  test("picks the plural form for the page's language", async () => {
+    const { button } = await render(
+      form(
+        'disabled-remaining="Zostało {count} pól" disabled-remaining-few="Zostały {count} pola"',
+        'pl',
+      ),
+    );
+    expect(await button.reason()).toBe('Zostały 3 pola');
+  });
+
+  test("uses the page's own error text for a field that points at one", async () => {
+    const { button } = await render(`
+      <form>
+        <input aria-label="Nombre" required aria-errormessage="nombre-error">
+        <p id="nombre-error">Escriba su nombre.</p>
+        <unblock-button><button>Enviar</button></unblock-button>
+      </form>`);
+    expect(await button.reason()).toBe('Escriba su nombre.');
+  });
+});
+
 describe('fails loud', () => {
   test('when the reason is empty', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await render(
-      `<explained-button disabled-reason=" " disabled-action="Retry"><button>Go</button></explained-button>`,
+      `<unblock-button disabled-reason=" " disabled-action="Retry"><button>Go</button></unblock-button>`,
     );
     expect(error).toHaveBeenCalledWith(expect.stringContaining('empty'), expect.anything());
   });
 
   test('when there is no way out', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    await render(
-      `<explained-button disabled-reason="Paused."><button>Go</button></explained-button>`,
-    );
+    await render(`<unblock-button disabled-reason="Paused."><button>Go</button></unblock-button>`);
     expect(error).toHaveBeenCalledWith(expect.stringContaining('way out'), expect.anything());
   });
 
   test('when the field to fix is missing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await render(
-      `<explained-button disabled-reason="Add a title." disabled-fix="#nope"><button>Go</button></explained-button>`,
+      `<unblock-button disabled-reason="Add a title." disabled-fix="#nope"><button>Go</button></unblock-button>`,
     );
     expect(error).toHaveBeenCalledWith(expect.stringContaining('#nope'), expect.anything());
   });

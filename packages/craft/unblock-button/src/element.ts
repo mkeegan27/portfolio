@@ -1,14 +1,21 @@
-export const tagName = 'explained-button';
+export const tagName = 'unblock-button';
 
 /** Fired on the element when someone presses an action that has no link. */
 export const actionEvent = 'disabled-action';
+
+const pluralCategories = ['zero', 'one', 'two', 'few', 'many', 'other'] as const;
 
 const attributes = [
   'disabled-reason',
   'disabled-fix',
   'disabled-action',
   'disabled-action-href',
-] as const;
+  'disabled-remaining',
+  ...pluralCategories.map((category) => `disabled-remaining-${category}`),
+];
+
+/** English, until a team sets `disabled-remaining`. */
+const defaultRemaining = '{count} things left';
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -19,7 +26,7 @@ interface Blocker {
   field?: Field;
 }
 
-export interface ExplainedButtonElement extends HTMLElement {
+export interface UnblockButtonElement extends HTMLElement {
   /** A field to focus instead of looking up `disabled-fix`. The React wrapper sets it from a ref. */
   fixElement: HTMLElement | null;
 }
@@ -39,6 +46,16 @@ function fieldName(field: Field): string {
   return label || field.getAttribute('aria-label') || field.name;
 }
 
+/**
+ * The page's own error text when the field points at one, so the reason is in the page's language.
+ * The browser's message is the fallback, and it's in the browser's language.
+ */
+function fieldReason(field: Field): string {
+  const id = field.getAttribute('aria-errormessage');
+  const own = id ? field.ownerDocument.getElementById(id)?.textContent.trim() : '';
+  return own || `${fieldName(field)}: ${field.validationMessage}`;
+}
+
 /** Every field the browser says is invalid, one per radio group. */
 function invalidFields(form: HTMLFormElement): Field[] {
   const seen = new Set<string>();
@@ -53,7 +70,7 @@ function invalidFields(form: HTMLFormElement): Field[] {
 }
 
 function create(): CustomElementConstructor {
-  return class ExplainedButton extends HTMLElement implements ExplainedButtonElement {
+  return class UnblockButton extends HTMLElement implements UnblockButtonElement {
     static observedAttributes = attributes;
 
     #fix: HTMLElement | null = null;
@@ -72,7 +89,7 @@ function create(): CustomElementConstructor {
     #panel: HTMLElement | null = null;
     #form: HTMLFormElement | null = null;
     #blockers: Blocker[] = [];
-    #id = `explained-button-${String(++ids)}`;
+    #id = `unblock-button-${String(++ids)}`;
 
     connectedCallback() {
       // A framework may set fixElement before the element is defined, which leaves an own property
@@ -167,9 +184,7 @@ function create(): CustomElementConstructor {
         button.setAttribute('aria-disabled', 'true');
         button.setAttribute('aria-describedby', [...described, status.id].join(' '));
         status.textContent =
-          this.#blockers.length === 1
-            ? first.reason
-            : `${String(this.#blockers.length)} things left`;
+          this.#blockers.length === 1 ? first.reason : this.#remaining(this.#blockers.length);
         status.hidden = false;
         if (this.#hasAction()) button.setAttribute('aria-haspopup', 'dialog');
         else button.removeAttribute('aria-haspopup');
@@ -204,10 +219,21 @@ function create(): CustomElementConstructor {
       const form = button.form;
       if (!form || button.type !== 'submit' || button.formNoValidate) return [];
       return invalidFields(form).map((field) => ({
-        reason: `${fieldName(field)}: ${field.validationMessage}`,
+        reason: fieldReason(field),
         target: field,
         field,
       }));
+    }
+
+    /** Picks the plural form for the page's language, so a team can translate the count. */
+    #remaining(count: number): string {
+      const lang = this.closest('[lang]')?.getAttribute('lang') ?? undefined;
+      const category = new Intl.PluralRules(lang).select(count);
+      const template =
+        this.getAttribute(`disabled-remaining-${category}`) ??
+        this.getAttribute('disabled-remaining') ??
+        defaultRemaining;
+      return template.replaceAll('{count}', new Intl.NumberFormat(lang).format(count));
     }
 
     #fixTarget(): HTMLElement | null {
@@ -336,8 +362,8 @@ function create(): CustomElementConstructor {
   };
 }
 
-/** Registers `<explained-button>`. Safe to call more than once, and does nothing on the server. */
-export function defineExplainedButton(): void {
+/** Registers `<unblock-button>`. Safe to call more than once, and does nothing on the server. */
+export function defineUnblockButton(): void {
   if (typeof customElements === 'undefined' || customElements.get(tagName)) return;
   customElements.define(tagName, create());
 }

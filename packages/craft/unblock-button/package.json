@@ -1,5 +1,5 @@
 {
-  "name": "@mikekeegan/explained-button",
+  "name": "@mikekeegan/unblock-button",
   "version": "0.0.0",
   "description": "A button that can't be disabled without a reason and a way to fix it.",
   "type": "module",
@@ -12,8 +12,8 @@
       "types": "./src/react.ts",
       "default": "./src/react.ts"
     },
-    "./explained-button.css": "./src/explained-button.css",
-    "./explained-button.js": "./dist/explained-button.js"
+    "./unblock-button.css": "./src/unblock-button.css",
+    "./unblock-button.js": "./dist/unblock-button.js"
   },
   "files": [
     "src",
@@ -26,7 +26,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/explained-button.js",
+    "build": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/unblock-button.js",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

@@ -2,7 +2,7 @@
  * The same questions for Vitest and Playwright. Tests ask what a person can see and do; they never
  * reach for the markup, so it can change without the tests changing.
  */
-export interface ExplainedButtonApi {
+export interface UnblockButtonApi {
   /** Whether assistive technology is told the button is unavailable. */
   isUnavailable(): Promise<boolean>;
   /** What the button says about why, next to it and as its description. Empty when available. */
@@ -31,8 +31,8 @@ function get(root: HTMLElement, selector: string): HTMLElement {
   return element;
 }
 
-/** For a DOM in Vitest. `root` is the `<explained-button>` element. */
-export function explainedButtonDom(root: HTMLElement): ExplainedButtonApi {
+/** For a DOM in Vitest. `root` is the `<unblock-button>` element. */
+export function unblockButtonDom(root: HTMLElement): UnblockButtonApi {
   return {
     isUnavailable: () =>
       Promise.resolve(get(root, button).getAttribute('aria-disabled') === 'true'),
@@ -70,8 +70,8 @@ export interface LocatorLike {
   press(key: string): Promise<void>;
 }
 
-/** For Playwright. `root` is a locator for the `<explained-button>` element. */
-export function explainedButtonPlaywright(root: LocatorLike): ExplainedButtonApi {
+/** For Playwright. `root` is a locator for the `<unblock-button>` element. */
+export function unblockButtonPlaywright(root: LocatorLike): UnblockButtonApi {
   const openPanel = root.locator(panel);
   return {
     isUnavailable: async () =>

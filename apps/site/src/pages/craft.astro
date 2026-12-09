@@ -1,7 +1,7 @@
 ---
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
-import '@mikekeegan/explained-button/explained-button.css';
+import '@mikekeegan/unblock-button/unblock-button.css';
 ---
 
 <Base title="Craft" description="Small, well-tested components by Mike Keegan.">
@@ -13,7 +13,7 @@ import '@mikekeegan/explained-button/explained-button.css';
     </p>
   </Section>
 
-  <Section index={1} label="Explained button">
+  <Section index={1} label="Unblock button">
     <!-- Demo copy is a placeholder until Mike writes it. -->
     <p>A button that can't be disabled without saying why, and a press always leads somewhere.</p>
     <div class="demos">
@@ -46,9 +46,9 @@ import '@mikekeegan/explained-button/explained-button.css';
             On the front of your card.
           </p>
         </div>
-        <explained-button>
+        <unblock-button>
           <button class="demo-button">Submit</button>
-        </explained-button>
+        </unblock-button>
         <p class="demo-result" role="status"></p>
       </form>
 
@@ -57,7 +57,7 @@ import '@mikekeegan/explained-button/explained-button.css';
           Blocked by something else
         </h3>
         <p>Your licence expires in 9 months.</p>
-        <explained-button
+        <unblock-button
           id="renew"
           disabled-reason="Renewal opens 60 days before your licence expires."
           disabled-action="Remind me when it opens"
@@ -65,7 +65,7 @@ import '@mikekeegan/explained-button/explained-button.css';
           <button class="demo-button" type="button">
             Renew online
           </button>
-        </explained-button>
+        </unblock-button>
         <p class="demo-result" role="status"></p>
       </div>
     </div>
@@ -73,9 +73,9 @@ import '@mikekeegan/explained-button/explained-button.css';
 </Base>
 
 <script>
-  import { actionEvent, defineExplainedButton } from '@mikekeegan/explained-button';
+  import { actionEvent, defineUnblockButton } from '@mikekeegan/unblock-button';
 
-  defineExplainedButton();
+  defineUnblockButton();
 
   // The page owns its error messages. The message line is always there, so showing an error
   // swaps its text and never moves the form.

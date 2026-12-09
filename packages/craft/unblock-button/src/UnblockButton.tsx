@@ -6,12 +6,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import {
-  actionEvent,
-  defineExplainedButton,
-  tagName,
-  type ExplainedButtonElement,
-} from './element';
+import { actionEvent, defineUnblockButton, tagName, type UnblockButtonElement } from './element';
 
 export type DisabledAction =
   { label: string; href: string } | { label: string; onPress: () => void };
@@ -21,13 +16,21 @@ export type Disabled =
   | { reason: string; fix: string | RefObject<HTMLElement | null> }
   | { reason: string; action: DisabledAction };
 
-export type ExplainedButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & {
+/**
+ * What to say when several things block the button. `{count}` is replaced with the number. Pass
+ * one string, or one per plural form of the page's language (`one`, `few`, `many`, `other`…).
+ */
+export type Remaining = string | Partial<Record<Intl.LDMLPluralRule, string>>;
+
+export type UnblockButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'disabled'> & {
   disabled?: false | Disabled | undefined;
+  remaining?: Remaining | undefined;
   ref?: Ref<HTMLButtonElement> | undefined;
 };
 
 interface HostAttributes {
-  ref?: Ref<ExplainedButtonElement>;
+  ref?: Ref<UnblockButtonElement>;
+  [remaining: `disabled-remaining${string}`]: string | undefined;
   'disabled-reason'?: string | undefined;
   'disabled-fix'?: string | undefined;
   'disabled-action'?: string | undefined;
@@ -47,14 +50,28 @@ declare module 'react' {
 // useLayoutEffect warns during server rendering in older React; the fix ref only matters in a browser.
 const useBrowserLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 
-export function ExplainedButton({ disabled, children, ref, ...button }: ExplainedButtonProps) {
-  const host = useRef<ExplainedButtonElement>(null);
+function remainingAttributes(remaining: Remaining | undefined): Record<string, string> {
+  if (remaining === undefined) return {};
+  if (typeof remaining === 'string') return { 'disabled-remaining': remaining };
+  return Object.fromEntries(
+    Object.entries(remaining).map(([category, text]) => [`disabled-remaining-${category}`, text]),
+  );
+}
+
+export function UnblockButton({
+  disabled,
+  remaining,
+  children,
+  ref,
+  ...button
+}: UnblockButtonProps) {
+  const host = useRef<UnblockButtonElement>(null);
   const reason = disabled ? disabled.reason : undefined;
   const fix = disabled && 'fix' in disabled ? disabled.fix : undefined;
   const action = disabled && 'action' in disabled ? disabled.action : undefined;
   const onPress = action && 'onPress' in action ? action.onPress : undefined;
 
-  useEffect(defineExplainedButton, []);
+  useEffect(defineUnblockButton, []);
 
   useBrowserLayoutEffect(() => {
     const element = host.current;
@@ -72,16 +89,17 @@ export function ExplainedButton({ disabled, children, ref, ...button }: Explaine
   }, [onPress]);
 
   return (
-    <explained-button
+    <unblock-button
       ref={host}
       disabled-reason={reason}
       disabled-fix={typeof fix === 'string' ? fix : undefined}
       disabled-action={action?.label}
       disabled-action-href={action && 'href' in action ? action.href : undefined}
+      {...remainingAttributes(remaining)}
     >
       <button type="button" {...button} ref={ref}>
         {children}
       </button>
-    </explained-button>
+    </unblock-button>
   );
 }

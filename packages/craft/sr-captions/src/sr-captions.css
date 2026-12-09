@@ -1,0 +1,193 @@
+/*
+ * Component tokens are the override points; they default to the shared semantic tokens, so the
+ * captions follow whatever theme the page uses.
+ */
+@layer mikekeegan {
+  sr-captions {
+    --sr-captions-bg: var(--color-surface);
+    --sr-captions-ink: var(--color-text);
+    --sr-captions-muted: var(--color-text-muted);
+    --sr-captions-accent: var(--color-accent);
+    --sr-captions-accent-ink: var(--color-background);
+    --sr-captions-radius: var(--radius-medium);
+    --sr-captions-font: var(--font-body);
+    --sr-captions-word-transition: var(--sr-captions-word-transition);
+    --sr-captions-min: 18rem;
+    --sr-captions-demo-min: 21rem;
+
+    /*
+     * Beside the demo when there's room, under it when there isn't. It follows the space the
+     * component gets, not the screen, so it works in a narrow column too.
+     */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  sr-captions > :not([data-part='panel']) {
+    flex: 3 1 var(--sr-captions-demo-min);
+  }
+
+  /* `order` keeps the captions last even when a framework adds children after them. */
+  sr-captions > [data-part='panel'] {
+    flex: 2 1 var(--sr-captions-min);
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--sr-captions-radius);
+    background: var(--sr-captions-bg);
+    color: var(--sr-captions-ink);
+    font-family: var(--sr-captions-font);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  sr-captions [data-part='head'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    color: var(--sr-captions-muted);
+    font-family: var(--font-code);
+    font-size: var(--text-small);
+  }
+
+  sr-captions [data-part='note'],
+  sr-captions [data-part='tag'] {
+    padding-inline: var(--space-1);
+    border: 1px solid currentcolor;
+    border-radius: var(--radius-small);
+    color: var(--sr-captions-muted);
+    font-family: var(--font-code);
+    font-size: var(--text-small);
+  }
+
+  sr-captions [data-part='speak'] {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--sr-captions-muted);
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--sr-captions-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  sr-captions [data-part='speak'][aria-pressed='true'] {
+    border-color: var(--sr-captions-accent);
+    background: var(--sr-captions-accent);
+    color: var(--sr-captions-accent-ink);
+  }
+
+  sr-captions [data-part='speak']:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /*
+   * A fixed minimum with the newest line at the bottom: captions never push the page around. Older
+   * lines fade out at the top instead of growing the box.
+   */
+  sr-captions [data-part='lines'] {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    min-block-size: calc(4lh + var(--space-1));
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, black 1.6lh);
+  }
+
+  sr-captions [data-part='line'],
+  sr-captions [data-part='hint'] {
+    margin: 0;
+  }
+
+  sr-captions [data-part='hint'],
+  sr-captions [data-part='cut'] {
+    color: var(--sr-captions-muted);
+  }
+
+  sr-captions [data-part='cut'] {
+    font-family: var(--font-code);
+    font-size: var(--text-small);
+  }
+
+  sr-captions [data-part='line']:not(:last-child) {
+    opacity: 0.55;
+  }
+
+  sr-captions [data-part='word'] {
+    border-radius: var(--radius-small);
+    opacity: 0.3;
+    transition: var(--sr-captions-word-transition);
+  }
+
+  sr-captions [data-part='word'][data-spoken] {
+    opacity: 1;
+  }
+
+  sr-captions [data-part='word'][data-current] {
+    background: var(--sr-captions-accent);
+    box-shadow: 0 0 0 2px var(--sr-captions-accent);
+    color: var(--sr-captions-accent-ink);
+  }
+
+  sr-captions [data-cut] [data-part='word']:not([data-spoken]) {
+    text-decoration: line-through;
+  }
+
+  @media (forced-colors: active) {
+    sr-captions > [data-part='panel'] {
+      border-color: CanvasText;
+    }
+
+    sr-captions [data-part='word'],
+    sr-captions [data-part='line']:not(:last-child) {
+      opacity: 1;
+    }
+
+    sr-captions [data-part='word']:not([data-spoken]) {
+      color: GrayText;
+    }
+
+    sr-captions [data-part='word'][data-current],
+    sr-captions [data-part='speak'][aria-pressed='true'] {
+      background: Highlight;
+      box-shadow: none;
+      color: HighlightText;
+    }
+  }
+
+  /* Reduced motion: each line appears whole. Only what got cut off is marked. */
+  @media (prefers-reduced-motion: reduce) {
+    sr-captions [data-part='word'],
+    sr-captions [data-part='word']:not([data-spoken]) {
+      opacity: 1;
+      color: inherit;
+    }
+
+    sr-captions [data-part='word'][data-current] {
+      background: transparent;
+      box-shadow: none;
+      color: inherit;
+    }
+
+    sr-captions [data-cut] [data-part='word']:not([data-spoken]) {
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) and (forced-colors: active) {
+    sr-captions [data-cut] [data-part='word']:not([data-spoken]) {
+      opacity: 1;
+      color: GrayText;
+    }
+  }
+}

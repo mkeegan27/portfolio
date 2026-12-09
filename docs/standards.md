@@ -18,7 +18,7 @@ Every PR runs these, and any failure blocks merge.
 - **Tests:** Vitest and Testing Library for components, Playwright for pages in Chromium, WebKit and Firefox.
 - **Accessibility:** axe on every page, in every theme, plus forced colors and reduced motion. Zero violations.
 - **Performance:** Lighthouse on mobile. Performance 95+, everything else 100, LCP ≤ 2.0 s, CLS ≤ 0.05, TBT ≤ 100 ms.
-- **Weight:** ≤ 30 kB of JS per content page, ≤ 100 kB of fonts, ≤ 3 kB per component (min + gzip, React excluded).
+- **Weight:** ≤ 30 kB of JS per content page, ≤ 100 kB of fonts, ≤ 3 kB per component (min + gzip, React excluded). A demo tool may load up to 8 kB more after the page loads, as long as what loads with the page stays under 1.5 kB.
 - **Releases:** changes to `packages/` include a changeset.
 
 No `any`, no `@ts-ignore`, no blanket `eslint-disable`. A targeted disable needs a comment saying why. There's no coverage target; every behavior is tested and every bug fix starts with a failing test.

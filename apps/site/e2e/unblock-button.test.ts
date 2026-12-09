@@ -1,3 +1,4 @@
+import { srCaptionsPlaywright } from '@mikekeegan/sr-captions';
 import { unblockButtonPlaywright } from '@mikekeegan/unblock-button';
 import { expect, test } from '@playwright/test';
 
@@ -106,14 +107,19 @@ test.describe('unblock button page', () => {
     await form.getByRole('textbox', { name: 'Licence number' }).focus();
     await page.keyboard.press('Tab');
     await expect(form.getByRole('button', { name: 'Submit' })).not.toBeFocused();
-    await expect(form.getByText(/^Skipped Submit/)).toBeVisible();
+    const captions = srCaptionsPlaywright(page.locator('sr-captions:has(#plain)'));
+    // The form's name comes first when focus enters it, depending on when the captions loaded.
+    await expect.poll(() => captions.latest()).toMatch(/(^|\. )Start over, button$/);
   });
 
-  test('shows what a screen reader hears on the unblock button', async ({ page }) => {
+  test('captions what a screen reader hears on the unblock button', async ({ page }) => {
     const form = page.getByRole('form', { name: 'With unblock-button' });
     await form.getByRole('textbox', { name: 'Licence number' }).focus();
     await page.keyboard.press('Tab');
     await expect(form.getByRole('button', { name: 'Submit' })).toBeFocused();
-    await expect(form.locator('[data-hears]')).toHaveText('Submit, dimmed, button. 2 things left');
+    const captions = srCaptionsPlaywright(page.locator('sr-captions:has(#unblock)'));
+    await expect
+      .poll(() => captions.latest())
+      .toMatch(/(^|\. )Submit, button, unavailable\. 2 things left$/);
   });
 });

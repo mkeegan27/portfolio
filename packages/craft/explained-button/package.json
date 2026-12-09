@@ -1,0 +1,48 @@
+{
+  "name": "@mikekeegan/explained-button",
+  "version": "0.0.0",
+  "description": "A button that can't be disabled without a reason and a way to fix it.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./react": {
+      "types": "./src/react.ts",
+      "default": "./src/react.ts"
+    },
+    "./explained-button.css": "./src/explained-button.css",
+    "./explained-button.js": "./dist/explained-button.js"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/explained-button.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mikekeegan/test-adapter": "workspace:*",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "esbuild": "0.28.2"
+  }
+}

@@ -36,7 +36,7 @@ docs/decisions/
 ## Code
 
 - Kebab-case files; `PascalCase.tsx` for React components.
-- Named exports only. One entry point per package, no other barrel files, no deep imports.
+- Named exports only. One entry point per package, plus `/react` for a component's React wrapper. No other barrel files, no deep imports.
 - Union types instead of enums. Props types are exported as `<Component>Props`.
 - Comments explain why, not what.
 - Islands use `client:visible` unless there's a reason written next to them.
@@ -75,7 +75,7 @@ A component is done when it has:
 
 ## Dependencies
 
-- Components have no runtime dependencies; React is a peer dependency.
+- Components are custom elements with no runtime dependencies ([ADR 7](./decisions/7-custom-element-core.md)). React is an optional peer dependency, for the wrapper only.
 - No CSS frameworks, component libraries or CSS-in-JS. Native CSS and tokens are enough here.
 - A new dependency needs a reason in its PR.
 - Fonts are self-hosted. No third-party scripts.

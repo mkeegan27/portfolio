@@ -22,10 +22,18 @@ test.describe('explained button on /craft', () => {
 
   test("shows a field's error without moving the rest of the form", async ({ page }) => {
     const form = page.getByRole('form', { name: 'Blocked by the form' });
-    const button = form.getByRole('button', { name: 'Submit' });
-    const before = await button.boundingBox();
+    // Relative to the form, because focusing the field can scroll the page.
+    const offset = () =>
+      form.evaluate((element) => {
+        const button = element.querySelector('button');
+        return (button?.getBoundingClientRect().top ?? 0) - element.getBoundingClientRect().top;
+      });
+    const before = await offset();
     await explainedButtonPlaywright(form.locator('explained-button')).press();
-    expect(await button.boundingBox()).toEqual(before);
+    await expect(form.getByRole('textbox', { name: 'Full name' })).toHaveAccessibleDescription(
+      'Enter your full name.',
+    );
+    expect(await offset()).toBe(before);
   });
 
   test('submits with Enter once the form is filled', async ({ page }) => {

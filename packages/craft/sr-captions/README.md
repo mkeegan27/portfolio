@@ -2,6 +2,32 @@
 
 Wrap a demo, and captions show roughly what a screen reader would say as someone uses it: where focus lands, what changes, and what the page announces. Words light up at speaking pace, and a caption that focus cuts short is marked as cut off. It's an approximation; see [WHY.md](./WHY.md).
 
+## Install
+
+```sh
+npm install @mikekeegan/sr-captions
+```
+
+```js
+import { defineSrCaptions } from '@mikekeegan/sr-captions';
+import '@mikekeegan/sr-captions/sr-captions.css';
+
+defineSrCaptions();
+```
+
+Without a build step, load it from a CDN:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@mikekeegan/sr-captions/src/sr-captions.css"
+/>
+<script
+  type="module"
+  src="https://cdn.jsdelivr.net/npm/@mikekeegan/sr-captions/dist/sr-captions.js"
+></script>
+```
+
 ## In plain HTML
 
 ```html

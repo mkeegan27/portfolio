@@ -49,6 +49,8 @@ test('clicking through the nav never shifts the page, refetches assets or logs a
 
   await page.goto('/');
   const home = await settledPage(page);
+  // A page can bring assets of its own (Craft loads its demos' script); only a second fetch is a miss.
+  const seen = new Set(home.fetchedAssets);
   expect(home.layoutShift, 'layout shift on the first page').toBeLessThanOrEqual(maxLayoutShift);
 
   for (const name of navLinks) {
@@ -58,8 +60,10 @@ test('clicking through the nav never shifts the page, refetches assets or logs a
     await page.waitForURL((url) => url.pathname === href);
     const { layoutShift, fetchedAssets } = await settledPage(page);
     expect(layoutShift, `layout shift after clicking ${name}`).toBeLessThanOrEqual(maxLayoutShift);
-    // Hashed assets never change, so a later page should take every one from the cache.
-    expect(fetchedAssets, `assets fetched again after clicking ${name}`).toEqual([]);
+    // Hashed assets never change, so a later page should take every one it has seen from the cache.
+    const fetchedAgain = fetchedAssets.filter((asset) => seen.has(asset));
+    expect(fetchedAgain, `assets fetched again after clicking ${name}`).toEqual([]);
+    for (const asset of fetchedAssets) seen.add(asset);
   }
 
   expect(errors).toEqual([]);

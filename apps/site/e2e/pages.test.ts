@@ -6,6 +6,7 @@ const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
+  { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
   { path: '/play', heading: 'Play', nav: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
   // Any unknown URL serves the 404 page, which has no nav link of its own.

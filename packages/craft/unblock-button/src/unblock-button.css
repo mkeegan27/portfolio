@@ -1,0 +1,101 @@
+/*
+ * Component tokens are the override points. They default to the shared semantic tokens, so the
+ * button follows whatever theme the page uses, and fall back to system colors on a page without
+ * @mikekeegan/tokens.
+ */
+@layer mikekeegan {
+  unblock-button {
+    --unblock-button-gap: var(--space-2, 0.5rem);
+    --unblock-button-status-color: var(
+      --color-text-muted,
+      color-mix(in srgb, CanvasText 70%, Canvas)
+    );
+    --unblock-button-status-size: var(--text-small, 0.875rem);
+    --unblock-button-unavailable-color: var(--color-text, CanvasText);
+    --unblock-button-unavailable-border: var(
+      --color-text-muted,
+      color-mix(in srgb, CanvasText 70%, Canvas)
+    );
+    --unblock-button-unavailable-outline: 2px dashed var(--unblock-button-unavailable-border);
+    --unblock-button-unavailable-outline-offset: -2px;
+    --unblock-button-panel-background: var(--color-background, Canvas);
+    --unblock-button-panel-color: var(--color-text, CanvasText);
+    --unblock-button-panel-border: var(--color-border, color-mix(in srgb, CanvasText 25%, Canvas));
+    --unblock-button-panel-radius: var(--radius-medium, 0.75rem);
+    --unblock-button-panel-padding: var(--space-3, 1rem);
+    --unblock-button-panel-offset: calc(100% + var(--unblock-button-gap));
+
+    position: relative;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--unblock-button-gap);
+  }
+
+  /*
+   * Unavailable, but still readable: the label keeps full contrast and a dashed outline marks it,
+   * instead of fading the whole button out. The outline is drawn over the button's own border, so
+   * it doesn't change its size.
+   */
+  unblock-button > button[aria-disabled='true'] {
+    background: transparent;
+    color: var(--unblock-button-unavailable-color);
+  }
+
+  /*
+   * The one guarantee: a team's own button styles, which aren't in a layer and would otherwise
+   * win, can't hide that the button is unavailable. Layered !important beats them; the tokens
+   * above are how to change it. Focus keeps the page's focus ring.
+   */
+  unblock-button > button[aria-disabled='true']:not(:focus-visible) {
+    outline: var(--unblock-button-unavailable-outline) !important;
+    outline-offset: var(--unblock-button-unavailable-outline-offset) !important;
+  }
+
+  unblock-button > [data-part='status'] {
+    color: var(--unblock-button-status-color);
+    font-size: var(--unblock-button-status-size);
+  }
+
+  unblock-button > [data-part='panel'] {
+    position: absolute;
+    inset-block-start: var(--unblock-button-panel-offset);
+    inset-inline-start: 0;
+    z-index: 1;
+    display: grid;
+    gap: var(--unblock-button-gap);
+    justify-items: start;
+    inline-size: max-content;
+    max-inline-size: min(20rem, 90vw);
+    padding: var(--unblock-button-panel-padding);
+    border: 1px solid var(--unblock-button-panel-border);
+    border-radius: var(--unblock-button-panel-radius);
+    background: var(--unblock-button-panel-background);
+    color: var(--unblock-button-panel-color);
+  }
+
+  unblock-button > [data-part='panel'][data-align='end'] {
+    inset-inline: auto 0;
+  }
+
+  unblock-button > [data-part='panel'][hidden],
+  unblock-button > [data-part='status'][hidden] {
+    display: none;
+  }
+
+  unblock-button [data-part='reason'] {
+    margin: 0;
+  }
+
+  @media (forced-colors: active) {
+    unblock-button > button[aria-disabled='true'] {
+      --unblock-button-unavailable-border: GrayText;
+
+      color: GrayText;
+    }
+
+    unblock-button > [data-part='panel'] {
+      border-color: CanvasText;
+    }
+  }
+}

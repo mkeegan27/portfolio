@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
+    "@mikekeegan/unblock-button": "workspace:*",
     "@mikekeegan/tokens": "workspace:*",
     "astro": "7.4.14",
     "react": "19.3.1",

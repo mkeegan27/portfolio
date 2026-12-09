@@ -1,6 +1,16 @@
 ---
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
+
+const components = [
+  {
+    href: '/craft/unblock-button',
+    title: 'Unblock button',
+    // Placeholder until Mike writes it.
+    summary:
+      "A button that can't be disabled without saying why, and a press always leads somewhere.",
+  },
+];
 ---
 
 <Base title="Craft" description="Small, well-tested components by Mike Keegan.">
@@ -10,6 +20,15 @@ import Base from '../layouts/Base.astro';
       added by itself, by any team, and still feel like part of one app. Retheming is the test: if a
       theme switch looks right everywhere, the pieces fit together. Try the themes up top.
     </p>
-    <p class="placeholder">The first components are on the way.</p>
+    <ol class="case-studies">
+      {components.map(({ href, title, summary }) => (
+        <li>
+          <a class="case-study-link" href={href}>
+            {title}
+          </a>
+          <p>{summary}</p>
+        </li>
+      ))}
+    </ol>
   </Section>
 </Base>

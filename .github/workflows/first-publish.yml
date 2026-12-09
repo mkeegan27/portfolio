@@ -1,0 +1,61 @@
+name: First publish
+
+# npm only lets a package trust release.yml once the package exists, so a brand-new package is
+# published once from here, with a short-lived token kept in the npm-first-publish environment.
+# Every later version goes through release.yml. Steps: docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: The new package, like @mikekeegan/unblock-button
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-first-publish
+    permissions:
+      contents: read
+      # Provenance only. The token does the publishing.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Check it's a public package in this repo that npm doesn't have yet
+        id: package
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          dir=$(pnpm -r ls --depth -1 --json | jq -r --arg name "$PACKAGE" '.[] | select(.name == $name and (.private | not)) | .path')
+          if [ -z "$dir" ]; then
+            echo "::error::$PACKAGE isn't a public package in this repo."
+            exit 1
+          fi
+          if npm view "$PACKAGE" name > /dev/null 2>&1; then
+            echo "::error::$PACKAGE is already on npm. Release it with a changeset instead."
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - run: pnpm --filter "$PACKAGE" run --if-present build
+        env:
+          PACKAGE: ${{ inputs.package }}
+      # pnpm packs it the same way a release does (publishConfig applied, workspace: versions
+      # resolved); npm publishes the tarball, since its token and provenance handling is the
+      # documented path.
+      - name: Publish
+        working-directory: ${{ steps.package.outputs.dir }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          tarball=$(pnpm pack --json | jq -r .filename)
+          npm publish "$tarball" --access public --provenance

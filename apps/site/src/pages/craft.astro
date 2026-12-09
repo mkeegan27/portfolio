@@ -161,9 +161,10 @@ import '@mikekeegan/explained-button/explained-button.css';
     font: inherit;
   }
 
+  /* A thicker border would push the form down; an inset shadow draws the same weight in place. */
   .field input[aria-invalid='true'] {
     border-color: var(--color-text);
-    border-width: 2px;
+    box-shadow: inset 0 0 0 1px var(--color-text);
   }
 
   /* One line, always there: a hint until there's an error. */

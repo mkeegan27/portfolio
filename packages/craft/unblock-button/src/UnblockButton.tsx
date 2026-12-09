@@ -6,7 +6,7 @@ import {
   type Ref,
   type RefObject,
 } from 'react';
-import { actionEvent, defineUnblockButton, tagName, type UnblockButtonElement } from './element';
+import { actionEvent, defineUnblockButton, tagName, type UnblockButtonElement } from './element.js';
 
 export type DisabledAction =
   { label: string; href: string } | { label: string; onPress: () => void };

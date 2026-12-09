@@ -1,3 +1,5 @@
+'use client';
+
 // A separate entry so plain HTML pages never pull in React (docs/decisions/7-custom-element-core.md).
 export {
   UnblockButton,
@@ -5,4 +7,4 @@ export {
   type DisabledAction,
   type Remaining,
   type UnblockButtonProps,
-} from './UnblockButton';
+} from './UnblockButton.js';

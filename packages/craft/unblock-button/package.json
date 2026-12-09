@@ -2,6 +2,13 @@
   "name": "@mikekeegan/unblock-button",
   "version": "0.0.0",
   "description": "A button that can't be disabled without a reason and a way to fix it.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkeegan27/portfolio.git",
+    "directory": "packages/craft/unblock-button"
+  },
+  "homepage": "https://mikekeegan.com/craft/unblock-button",
   "type": "module",
   "exports": {
     ".": {
@@ -16,17 +23,33 @@
     "./unblock-button.js": "./dist/unblock-button.js"
   },
   "files": [
-    "src",
-    "dist"
+    "dist",
+    "src/unblock-button.css",
+    "WHY.md"
   ],
   "sideEffects": [
     "*.css"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./react": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "./unblock-button.css": "./src/unblock-button.css",
+      "./unblock-button.js": "./dist/unblock-button.js"
+    }
   },
   "scripts": {
-    "build": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/unblock-button.js",
+    "build": "rm -rf dist && pnpm build:js && pnpm build:cdn && pnpm build:types",
+    "build:js": "esbuild src/index.ts src/react.ts --bundle --splitting --format=esm --target=es2022 --packages=external --outdir=dist",
+    "build:cdn": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/unblock-button.js",
+    "build:types": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

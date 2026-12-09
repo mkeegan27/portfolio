@@ -24,16 +24,21 @@ pnpm install
 pnpm dev
 ```
 
-| Command             | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `pnpm lint`         | ESLint and Stylelint, warnings fail                    |
-| `pnpm format:check` | Prettier                                               |
-| `pnpm typecheck`    | `tsc` per package, `astro check` for the site          |
-| `pnpm test`         | Vitest                                                 |
-| `pnpm build`        | Builds the site to `apps/site/dist`                    |
-| `pnpm test:e2e`     | Playwright and axe against the build, in three engines |
-| `pnpm lighthouse`   | Lighthouse CI against the build, with budgets          |
-| `pnpm changeset`    | Records a release note for a package change            |
+| Command               | What it does                                            |
+| --------------------- | ------------------------------------------------------- |
+| `pnpm lint`           | ESLint and Stylelint, warnings fail                     |
+| `pnpm format:check`   | Prettier                                                |
+| `pnpm typecheck`      | `tsc` per package, `astro check` for the site           |
+| `pnpm test`           | Vitest                                                  |
+| `pnpm build`          | Builds the site to `apps/site/dist`                     |
+| `pnpm test:e2e`       | Playwright and axe against the build, in three engines  |
+| `pnpm lighthouse`     | Lighthouse CI against the build, with budgets           |
+| `pnpm changeset`      | Records a release note for a package change             |
+| `pnpm check:packages` | Packs each public package and checks what npm would get |
+
+## Release
+
+Merging the `chore: version packages` PR publishes changed packages to npm, with provenance. See [`docs/releasing.md`](docs/releasing.md).
 
 ## Deploy
 

@@ -2,6 +2,12 @@
   "name": "@mikekeegan/tokens",
   "version": "0.0.0",
   "description": "Design tokens and theme presets as CSS custom properties.",
+  "license": "MIT AND OFL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkeegan27/portfolio.git",
+    "directory": "packages/tokens"
+  },
   "type": "module",
   "exports": {
     ".": "./src/tokens.css"

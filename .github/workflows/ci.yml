@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Release starts this on its version PR, since its own pushes can't trigger workflows.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,6 +29,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm check:packages
       - if: github.event_name == 'pull_request'
         run: pnpm changeset status --since=origin/main
 

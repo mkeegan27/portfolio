@@ -66,7 +66,7 @@ export interface LocatorLike {
   getAttribute(name: string): Promise<string | null>;
   textContent(): Promise<string | null>;
   count(): Promise<number>;
-  click(): Promise<void>;
+  click(options?: { force?: boolean }): Promise<void>;
   press(key: string): Promise<void>;
 }
 
@@ -80,7 +80,9 @@ export function explainedButtonPlaywright(root: LocatorLike): ExplainedButtonApi
       (await root.locator(status).count())
         ? ((await root.locator(status).textContent()) ?? '')
         : '',
-    press: () => root.locator(button).click(),
+    // Playwright won't click an aria-disabled element, but people can, and that press is the point.
+    // `force` skips that check and still clicks with the mouse.
+    press: () => root.locator(button).click({ force: true }),
     action: async () =>
       (await openPanel.locator(action).count()) ? openPanel.locator(action).textContent() : null,
     pressAction: () => openPanel.locator(action).click(),

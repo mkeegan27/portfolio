@@ -2,6 +2,7 @@
 import LicenceForm from '../../components/craft/LicenceForm.astro';
 import Section from '../../components/Section.astro';
 import Base from '../../layouts/Base.astro';
+import '@mikekeegan/sr-captions/sr-captions.css';
 import '@mikekeegan/unblock-button/unblock-button.css';
 import '../../styles/demo.css';
 
@@ -46,16 +47,12 @@ const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
   <Section index={1} label="Before and after">
     <p>The same form twice. Tab through each one, then try pressing Submit before filling it in.</p>
     <div class="demos">
-      <LicenceForm id="plain" heading="A plain disabled button" variant="plain">
-        <p class="hears" aria-hidden="true" data-hears>
-          Tab through the form. The disabled button is skipped.
-        </p>
-      </LicenceForm>
-      <LicenceForm id="unblock" heading="With unblock-button" variant="unblock">
-        <p class="hears" aria-hidden="true" data-hears>
-          Tab through the form.
-        </p>
-      </LicenceForm>
+      <sr-captions speak text-hint="Tab through the form. The disabled button is skipped.">
+        <LicenceForm id="plain" heading="A plain disabled button" variant="plain" />
+      </sr-captions>
+      <sr-captions speak text-hint="Tab through the form.">
+        <LicenceForm id="unblock" heading="With unblock-button" variant="unblock" />
+      </sr-captions>
     </div>
     <details class="markup">
       <summary>Markup</summary>
@@ -70,30 +67,29 @@ const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
   <Section index={2} label="When the fix is somewhere else">
     <p>When nothing on the page can unblock it, a press offers an action instead.</p>
     <div class="demos">
-      <div class="demo" role="group" aria-labelledby="renew-heading">
-        <h3 id="renew-heading" class="demo-label">
-          Blocked by something else
-        </h3>
-        <p>Your licence expires in 9 months.</p>
-        <unblock-button
-          id="renew"
-          disabled-reason="Renewal opens 60 days before your licence expires."
-          disabled-action="Remind me when it opens"
-        >
-          <button class="demo-button" type="button">
-            Renew online
-          </button>
-        </unblock-button>
-        <div class="demo-footer">
-          <p class="demo-result" role="status"></p>
-          <button class="demo-reset" type="button" data-reset-result>
-            Start over
-          </button>
+      <sr-captions speak text-hint="Tab to the button.">
+        <div class="demo" role="group" aria-labelledby="renew-heading">
+          <h3 id="renew-heading" class="demo-label">
+            Blocked by something else
+          </h3>
+          <p>Your licence expires in 9 months.</p>
+          <unblock-button
+            id="renew"
+            disabled-reason="Renewal opens 60 days before your licence expires."
+            disabled-action="Remind me when it opens"
+          >
+            <button class="demo-button" type="button">
+              Renew online
+            </button>
+          </unblock-button>
+          <div class="demo-footer">
+            <p class="demo-result" role="status"></p>
+            <button class="demo-reset" type="button" data-reset-result>
+              Start over
+            </button>
+          </div>
         </div>
-        <p class="hears" aria-hidden="true" data-hears>
-          Tab to the button.
-        </p>
-      </div>
+      </sr-captions>
     </div>
     <details class="markup">
       <summary>Markup</summary>
@@ -115,9 +111,11 @@ const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
 </Base>
 
 <script>
+  import { defineSrCaptions } from '@mikekeegan/sr-captions';
   import { actionEvent, defineUnblockButton } from '@mikekeegan/unblock-button';
 
   defineUnblockButton();
+  defineSrCaptions();
 
   type Field = HTMLInputElement;
 
@@ -183,66 +181,4 @@ const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
   document.querySelector('[data-reset-result]')?.addEventListener('click', () => {
     if (renewResult) renewResult.textContent = '';
   });
-
-  // Roughly what VoiceOver says when focus lands on an element: name, state, role, description.
-  // It's an approximation built from the same ARIA a screen reader reads.
-  function textOf(ids: string | null) {
-    return (ids ?? '')
-      .split(/\s+/)
-      .map((id) => document.getElementById(id)?.textContent.trim() ?? '')
-      .filter(Boolean)
-      .join(' ');
-  }
-
-  function speak(element: HTMLElement) {
-    const name =
-      textOf(element.getAttribute('aria-labelledby')) ||
-      (element instanceof HTMLInputElement ? element.labels?.[0]?.textContent.trim() : '') ||
-      element.textContent.trim();
-    const role =
-      element instanceof HTMLInputElement
-        ? 'edit text'
-        : element.tagName === 'A'
-          ? 'link'
-          : 'button';
-    const states = [
-      element.getAttribute('aria-disabled') === 'true' && 'dimmed',
-      element.getAttribute('aria-invalid') === 'true' && 'invalid data',
-      element.getAttribute('aria-expanded') === 'true' && 'expanded',
-    ].filter(Boolean);
-    const description = textOf(element.getAttribute('aria-describedby'));
-    const dialog = element.closest('[role="dialog"]');
-    const prefix = dialog ? `${textOf(dialog.getAttribute('aria-labelledby'))}, dialog. ` : '';
-    return `${prefix}${[name, ...states, role].join(', ')}.${description ? ` ${description}` : ''}`;
-  }
-
-  for (const demo of document.querySelectorAll<HTMLElement>('.demo')) {
-    const hears = demo.querySelector<HTMLElement>('[data-hears]');
-    if (!hears) continue;
-    const submit = demo.querySelector<HTMLButtonElement>('.demo-button');
-    const skipped = 'Skipped Submit: a disabled button never gets focus.';
-    demo.addEventListener('focusin', (event) => {
-      const { target, relatedTarget: previous } = event;
-      if (!(target instanceof HTMLElement)) return;
-      const jumpedOver =
-        submit?.disabled &&
-        previous instanceof Node &&
-        demo.contains(previous) &&
-        previous.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING &&
-        submit.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
-      hears.textContent = jumpedOver ? `${skipped} ${speak(target)}` : speak(target);
-    });
-    demo.addEventListener('focusout', (event) => {
-      const next = event.relatedTarget;
-      const leaving = event.target;
-      if (
-        submit?.disabled &&
-        leaving instanceof Node &&
-        leaving.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING &&
-        !(next instanceof Node && demo.contains(next))
-      ) {
-        hears.textContent = skipped;
-      }
-    });
-  }
 </script>

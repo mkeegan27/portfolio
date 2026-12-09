@@ -17,10 +17,10 @@ async function gzipped(entry: string, external: string[]) {
 
 // What every page with captions loads: the element and the box that reserves their space.
 test.each(['index.ts', 'react.ts'])('%s stays under 1.5 kB without the engine', async (entry) => {
-  expect(await gzipped(entry, ['./engine'])).toBeLessThanOrEqual(1.5 * 1024);
+  expect(await gzipped(entry, ['./engine.js'])).toBeLessThanOrEqual(1.5 * 1024);
 });
 
 // Loads only when a demo is near the screen or in use, so it gets a looser budget.
 test('the engine stays under 8 kB', async () => {
-  expect(await gzipped('engine.ts', ['./element'])).toBeLessThanOrEqual(8 * 1024);
+  expect(await gzipped('engine.ts', ['./element.js'])).toBeLessThanOrEqual(8 * 1024);
 });

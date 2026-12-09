@@ -1,4 +1,4 @@
-import type { CaptionKind } from './element';
+import type { CaptionKind } from './element.js';
 
 /**
  * Lets tests check what a demo would announce, through the captions a person sees. Other Craft

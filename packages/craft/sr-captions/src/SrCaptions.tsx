@@ -6,7 +6,7 @@ import {
   type Caption,
   type CaptionsText,
   type SrCaptionsElement,
-} from './element';
+} from './element.js';
 
 export interface SrCaptionsProps {
   /** Offers a button that reads the captions aloud with the browser's voice. Off until pressed. */

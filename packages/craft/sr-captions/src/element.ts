@@ -85,7 +85,7 @@ function create(): CustomElementConstructor {
       const load = () => {
         if (this.#loading) return;
         this.#loading = true;
-        void import('./engine').then(({ attach }) => attach(this));
+        void import('./engine.js').then(({ attach }) => attach(this));
       };
       this.addEventListener('focusin', load, { once: true });
       this.addEventListener('pointerdown', load, { once: true });

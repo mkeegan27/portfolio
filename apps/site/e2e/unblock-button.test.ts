@@ -114,6 +114,6 @@ test.describe('unblock button page', () => {
     await form.getByRole('textbox', { name: 'Licence number' }).focus();
     await page.keyboard.press('Tab');
     await expect(form.getByRole('button', { name: 'Submit' })).toBeFocused();
-    await expect(form.locator('[data-hears]')).toHaveText('Submit, dimmed, button. 2 things left.');
+    await expect(form.locator('[data-hears]')).toHaveText('Submit, dimmed, button. 2 things left');
   });
 });

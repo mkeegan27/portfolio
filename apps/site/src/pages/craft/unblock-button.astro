@@ -1,0 +1,248 @@
+---
+import LicenceForm from '../../components/craft/LicenceForm.astro';
+import Section from '../../components/Section.astro';
+import Base from '../../layouts/Base.astro';
+import '@mikekeegan/unblock-button/unblock-button.css';
+import '../../styles/demo.css';
+
+const formMarkup = `<form>
+  <label for="name">Full name</label>
+  <input id="name" required>
+  <label for="licence">Licence number</label>
+  <input id="licence" required>
+
+  <unblock-button>
+    <button>Submit</button>
+  </unblock-button>
+</form>`;
+
+const actionMarkup = `<unblock-button
+  disabled-reason="Renewal opens 60 days before your licence expires."
+  disabled-action="Remind me when it opens">
+  <button type="button">Renew online</button>
+</unblock-button>`;
+
+const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
+<script type="module" src="unblock-button.js"></script>`;
+---
+
+<Base
+  title="Unblock button"
+  description="A button that can't be disabled without saying why, by Mike Keegan."
+>
+  <Section index={0} label="Unblock button" labelAs="h1">
+    <!-- Page copy is a placeholder until Mike writes it. -->
+    <p class="lede">
+      A button that can't be disabled without saying why, and a press always leads somewhere.
+    </p>
+    <p class="meta">
+      <code>@mikekeegan/unblock-button</code> · 2 kB · no dependencies ·
+      <a href="https://github.com/mkeegan27/portfolio/tree/main/packages/craft/unblock-button">
+        source
+      </a>
+    </p>
+  </Section>
+
+  <Section index={1} label="Before and after">
+    <p>The same form twice. Tab through each one, then try pressing Submit before filling it in.</p>
+    <div class="demos">
+      <LicenceForm id="plain" heading="A plain disabled button" variant="plain">
+        <p class="hears" aria-hidden="true" data-hears>
+          Tab through the form. The disabled button is skipped.
+        </p>
+      </LicenceForm>
+      <LicenceForm id="unblock" heading="With unblock-button" variant="unblock">
+        <p class="hears" aria-hidden="true" data-hears>
+          Tab through the form.
+        </p>
+      </LicenceForm>
+    </div>
+    <details class="markup">
+      <summary>Markup</summary>
+      <pre><code>{formMarkup}</code></pre>
+      <p>
+        No attributes: inside a form it reads the fields' own <code>required</code> and
+        <code>pattern</code>. Without JavaScript it's a normal submit button.
+      </p>
+    </details>
+  </Section>
+
+  <Section index={2} label="When the fix is somewhere else">
+    <p>When nothing on the page can unblock it, a press offers an action instead.</p>
+    <div class="demos">
+      <div class="demo" role="group" aria-labelledby="renew-heading">
+        <h3 id="renew-heading" class="demo-label">
+          Blocked by something else
+        </h3>
+        <p>Your licence expires in 9 months.</p>
+        <unblock-button
+          id="renew"
+          disabled-reason="Renewal opens 60 days before your licence expires."
+          disabled-action="Remind me when it opens"
+        >
+          <button class="demo-button" type="button">
+            Renew online
+          </button>
+        </unblock-button>
+        <div class="demo-footer">
+          <p class="demo-result" role="status"></p>
+          <button class="demo-reset" type="button" data-reset-result>
+            Start over
+          </button>
+        </div>
+        <p class="hears" aria-hidden="true" data-hears>
+          Tab to the button.
+        </p>
+      </div>
+    </div>
+    <details class="markup">
+      <summary>Markup</summary>
+      <pre><code>{actionMarkup}</code></pre>
+      <p>
+        With <code>disabled-action-href</code> the action is a link. Without it, pressing the action
+        fires a <code>disabled-action</code> event.
+      </p>
+    </details>
+  </Section>
+
+  <Section index={3} label="Setup">
+    <p>One stylesheet and one script, on any page. There's a React wrapper too.</p>
+    <pre><code>{setupMarkup}</code></pre>
+    <p>
+      <a href="/craft">All components</a>
+    </p>
+  </Section>
+</Base>
+
+<script>
+  import { actionEvent, defineUnblockButton } from '@mikekeegan/unblock-button';
+
+  defineUnblockButton();
+
+  type Field = HTMLInputElement;
+
+  function messageFor(field: Field) {
+    return field.parentElement?.querySelector<HTMLElement>('.message') ?? null;
+  }
+
+  function showHint(field: Field) {
+    const message = messageFor(field);
+    if (!message) return;
+    message.textContent = message.dataset.hint ?? '';
+    delete message.dataset.error;
+    field.removeAttribute('aria-invalid');
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-demo-form]')) {
+    const plain = form.dataset.demoForm === 'plain';
+    const submit = form.querySelector<HTMLButtonElement>('.demo-button');
+    const result = form.querySelector('.demo-result');
+    const fields = Array.from(form.querySelectorAll<Field>('input'));
+    const syncPlain = () => {
+      if (plain && submit) submit.disabled = !fields.every((field) => field.validity.valid);
+    };
+
+    // The page owns its error messages. The message line is always there, so an error swaps
+    // its text and never moves the form.
+    form.addEventListener(
+      'invalid',
+      (event) => {
+        const field = event.target;
+        if (!(field instanceof HTMLInputElement)) return;
+        event.preventDefault();
+        const message = messageFor(field);
+        if (!message) return;
+        message.textContent = `Enter your ${field.labels?.[0]?.textContent.toLowerCase() ?? 'answer'}.`;
+        message.dataset.error = '';
+        field.setAttribute('aria-invalid', 'true');
+      },
+      { capture: true },
+    );
+    form.addEventListener('input', (event) => {
+      const field = event.target;
+      if (field instanceof HTMLInputElement && field.validity.valid) showHint(field);
+      if (result) result.textContent = '';
+      syncPlain();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (result) result.textContent = 'Submitted. (It goes nowhere; this is a demo.)';
+    });
+    form.addEventListener('reset', () => {
+      fields.forEach(showHint);
+      if (result) result.textContent = '';
+      setTimeout(syncPlain);
+    });
+  }
+
+  const renew = document.querySelector('#renew');
+  const renewResult = renew?.parentElement?.querySelector('.demo-result');
+  renew?.addEventListener(actionEvent, () => {
+    if (renewResult) renewResult.textContent = "We'll remind you. (Not really; this is a demo.)";
+  });
+  document.querySelector('[data-reset-result]')?.addEventListener('click', () => {
+    if (renewResult) renewResult.textContent = '';
+  });
+
+  // Roughly what VoiceOver says when focus lands on an element: name, state, role, description.
+  // It's an approximation built from the same ARIA a screen reader reads.
+  function textOf(ids: string | null) {
+    return (ids ?? '')
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent.trim() ?? '')
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  function speak(element: HTMLElement) {
+    const name =
+      textOf(element.getAttribute('aria-labelledby')) ||
+      (element instanceof HTMLInputElement ? element.labels?.[0]?.textContent.trim() : '') ||
+      element.textContent.trim();
+    const role =
+      element instanceof HTMLInputElement
+        ? 'edit text'
+        : element.tagName === 'A'
+          ? 'link'
+          : 'button';
+    const states = [
+      element.getAttribute('aria-disabled') === 'true' && 'dimmed',
+      element.getAttribute('aria-invalid') === 'true' && 'invalid data',
+      element.getAttribute('aria-expanded') === 'true' && 'expanded',
+    ].filter(Boolean);
+    const description = textOf(element.getAttribute('aria-describedby'));
+    const dialog = element.closest('[role="dialog"]');
+    const prefix = dialog ? `${textOf(dialog.getAttribute('aria-labelledby'))}, dialog. ` : '';
+    return `${prefix}${[name, ...states, role].join(', ')}.${description ? ` ${description}` : ''}`;
+  }
+
+  for (const demo of document.querySelectorAll<HTMLElement>('.demo')) {
+    const hears = demo.querySelector<HTMLElement>('[data-hears]');
+    if (!hears) continue;
+    const submit = demo.querySelector<HTMLButtonElement>('.demo-button');
+    const skipped = 'Skipped Submit: a disabled button never gets focus.';
+    demo.addEventListener('focusin', (event) => {
+      const { target, relatedTarget: previous } = event;
+      if (!(target instanceof HTMLElement)) return;
+      const jumpedOver =
+        submit?.disabled &&
+        previous instanceof Node &&
+        demo.contains(previous) &&
+        previous.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING &&
+        submit.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+      hears.textContent = jumpedOver ? `${skipped} ${speak(target)}` : speak(target);
+    });
+    demo.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      const leaving = event.target;
+      if (
+        submit?.disabled &&
+        leaving instanceof Node &&
+        leaving.compareDocumentPosition(submit) & Node.DOCUMENT_POSITION_FOLLOWING &&
+        !(next instanceof Node && demo.contains(next))
+      ) {
+        hears.textContent = skipped;
+      }
+    });
+  }
+</script>

@@ -1,7 +1,16 @@
 ---
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
-import '@mikekeegan/unblock-button/unblock-button.css';
+
+const components = [
+  {
+    href: '/craft/unblock-button',
+    title: 'Unblock button',
+    // Placeholder until Mike writes it.
+    summary:
+      "A button that can't be disabled without saying why, and a press always leads somewhere.",
+  },
+];
 ---
 
 <Base title="Craft" description="Small, well-tested components by Mike Keegan.">
@@ -11,247 +20,15 @@ import '@mikekeegan/unblock-button/unblock-button.css';
       added by itself, by any team, and still feel like part of one app. Retheming is the test: if a
       theme switch looks right everywhere, the pieces fit together. Try the themes up top.
     </p>
-  </Section>
-
-  <Section index={1} label="Unblock button">
-    <!-- Demo copy is a placeholder until Mike writes it. -->
-    <p>A button that can't be disabled without saying why, and a press always leads somewhere.</p>
-    <div class="demos">
-      <form class="demo" id="licence-form" novalidate aria-labelledby="licence-heading">
-        <h3 id="licence-heading" class="demo-label">
-          Blocked by the form
-        </h3>
-        <div class="field">
-          <label for="full-name">Full name</label>
-          <input
-            id="full-name"
-            name="full-name"
-            required
-            autocomplete="name"
-            aria-describedby="full-name-message"
-          />
-          <p class="message" id="full-name-message" data-hint="As it appears on your licence.">
-            As it appears on your licence.
-          </p>
-        </div>
-        <div class="field">
-          <label for="licence-number">Licence number</label>
-          <input
-            id="licence-number"
-            name="licence-number"
-            required
-            aria-describedby="licence-number-message"
-          />
-          <p class="message" id="licence-number-message" data-hint="On the front of your card.">
-            On the front of your card.
-          </p>
-        </div>
-        <unblock-button>
-          <button class="demo-button">Submit</button>
-        </unblock-button>
-        <div class="demo-footer">
-          <p class="demo-result" role="status"></p>
-          <button class="demo-reset" type="reset">
-            Start over
-          </button>
-        </div>
-      </form>
-
-      <div class="demo" role="group" aria-labelledby="renew-heading">
-        <h3 id="renew-heading" class="demo-label">
-          Blocked by something else
-        </h3>
-        <p>Your licence expires in 9 months.</p>
-        <unblock-button
-          id="renew"
-          disabled-reason="Renewal opens 60 days before your licence expires."
-          disabled-action="Remind me when it opens"
-        >
-          <button class="demo-button" type="button">
-            Renew online
-          </button>
-        </unblock-button>
-        <div class="demo-footer">
-          <p class="demo-result" role="status"></p>
-          <button class="demo-reset" type="button" id="renew-reset">
-            Start over
-          </button>
-        </div>
-      </div>
-    </div>
+    <ol class="case-studies">
+      {components.map(({ href, title, summary }) => (
+        <li>
+          <a class="case-study-link" href={href}>
+            {title}
+          </a>
+          <p>{summary}</p>
+        </li>
+      ))}
+    </ol>
   </Section>
 </Base>
-
-<script>
-  import { actionEvent, defineUnblockButton } from '@mikekeegan/unblock-button';
-
-  defineUnblockButton();
-
-  // The page owns its error messages. The message line is always there, so showing an error
-  // swaps its text and never moves the form.
-  const form = document.querySelector<HTMLFormElement>('#licence-form');
-  form?.addEventListener(
-    'invalid',
-    (event) => {
-      const field = event.target;
-      if (!(field instanceof HTMLInputElement)) return;
-      event.preventDefault();
-      const message = field.parentElement?.querySelector<HTMLElement>('.message');
-      if (!message) return;
-      message.textContent = `Enter your ${field.labels?.[0]?.textContent.toLowerCase() ?? 'answer'}.`;
-      message.dataset.error = '';
-      field.setAttribute('aria-invalid', 'true');
-    },
-    { capture: true },
-  );
-  form?.addEventListener('input', (event) => {
-    const field = event.target;
-    if (!(field instanceof HTMLInputElement) || !field.validity.valid) return;
-    const message = field.parentElement?.querySelector<HTMLElement>('.message');
-    if (message && 'error' in message.dataset) {
-      message.textContent = message.dataset.hint ?? '';
-      delete message.dataset.error;
-      field.removeAttribute('aria-invalid');
-    }
-  });
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const result = form.querySelector('.demo-result');
-    if (result) result.textContent = 'Submitted. (It goes nowhere; this is a demo.)';
-  });
-
-  form?.addEventListener('reset', () => {
-    for (const message of form.querySelectorAll<HTMLElement>('.message')) {
-      message.textContent = message.dataset.hint ?? '';
-      delete message.dataset.error;
-    }
-    for (const field of form.querySelectorAll('[aria-invalid]'))
-      field.removeAttribute('aria-invalid');
-    const result = form.querySelector('.demo-result');
-    if (result) result.textContent = '';
-  });
-
-  const renew = document.querySelector('#renew');
-  document.querySelector('#renew-reset')?.addEventListener('click', () => {
-    const result = renew?.parentElement?.querySelector('.demo-result');
-    if (result) result.textContent = '';
-  });
-  renew?.addEventListener(actionEvent, () => {
-    const result = renew.parentElement?.querySelector('.demo-result');
-    if (result) result.textContent = "We'll remind you. (Not really; this is a demo.)";
-  });
-</script>
-
-<style>
-  .demos {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: var(--space-3);
-    margin-block-start: var(--space-4);
-  }
-
-  .demo {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-medium);
-  }
-
-  .demo > p {
-    margin: 0;
-  }
-
-  .demo-label {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-family: var(--font-code);
-    font-size: var(--text-small);
-    font-weight: 400;
-  }
-
-  .field {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .field input {
-    min-block-size: 2.75rem;
-    padding: var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
-    background: var(--color-background);
-    color: var(--color-text);
-    font: inherit;
-  }
-
-  /* A thicker border would push the form down; an inset shadow draws the same weight in place. */
-  .field input[aria-invalid='true'] {
-    border-color: var(--color-text);
-    box-shadow: inset 0 0 0 1px var(--color-text);
-  }
-
-  /* One line, always there: a hint until there's an error. */
-  .message {
-    min-block-size: 1lh;
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  .message[data-error] {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .demo-button {
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-3);
-    border: 1px solid;
-    border-radius: var(--radius-small);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  /* Unlayered page styles beat the component's layer, so leave the unavailable look to it. */
-  .demo-button:not([aria-disabled='true']) {
-    border: 1px solid var(--color-accent);
-    background: var(--color-accent);
-    color: var(--color-background);
-  }
-
-  .demo-footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .demo-reset {
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-2);
-    border: 0;
-    background: transparent;
-    color: var(--color-text-muted);
-    font: inherit;
-    font-size: var(--text-small);
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .demo-result {
-    margin: 0;
-    min-block-size: 1lh;
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
-
-  @media (forced-colors: active) {
-    .demo-button {
-      border-color: ButtonText;
-    }
-  }
-</style>

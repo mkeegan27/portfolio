@@ -1,0 +1,58 @@
+---
+interface Props {
+  id: string;
+  heading: string;
+  /** `plain` is the usual disabled submit button, for comparison. */
+  variant: 'plain' | 'unblock';
+}
+
+const { id, heading, variant } = Astro.props;
+const fields = [
+  {
+    name: 'full-name',
+    label: 'Full name',
+    hint: 'As it appears on your licence.',
+    autocomplete: 'name',
+  },
+  { name: 'licence-number', label: 'Licence number', hint: 'On the front of your card.' },
+];
+---
+
+<form class="demo" id={id} novalidate aria-labelledby={`${id}-heading`} data-demo-form={variant}>
+  <h3 id={`${id}-heading`} class="demo-label">
+    {heading}
+  </h3>
+  {fields.map(({ name, label, hint, autocomplete }) => (
+    <div class="field">
+      <label for={`${id}-${name}`}>{label}</label>
+      <input
+        id={`${id}-${name}`}
+        name={name}
+        required
+        autocomplete={autocomplete ?? 'off'}
+        aria-describedby={`${id}-${name}-message`}
+      />
+      <p class="message" id={`${id}-${name}-message`} data-hint={hint}>
+        {hint}
+      </p>
+    </div>
+  ))}
+  {variant === 'unblock' ? (
+    <unblock-button>
+      <button class="demo-button">Submit</button>
+    </unblock-button>
+  ) : (
+    <div>
+      <button class="demo-button" disabled>
+        Submit
+      </button>
+    </div>
+  )}
+  <div class="demo-footer">
+    <p class="demo-result" role="status"></p>
+    <button class="demo-reset" type="reset">
+      Start over
+    </button>
+  </div>
+  <slot />
+</form>

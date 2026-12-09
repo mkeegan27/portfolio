@@ -1,15 +1,15 @@
 import { unblockButtonPlaywright } from '@mikekeegan/unblock-button';
 import { expect, test } from '@playwright/test';
 
-test.describe('unblock button on /craft', () => {
+test.describe('unblock button page', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/craft');
+    await page.goto('/craft/unblock-button');
   });
 
   test('counts what the form still needs and focuses the first field when pressed', async ({
     page,
   }) => {
-    const form = page.getByRole('form', { name: 'Blocked by the form' });
+    const form = page.getByRole('form', { name: 'With unblock-button' });
     const submit = unblockButtonPlaywright(form.locator('unblock-button'));
     expect(await submit.isUnavailable()).toBe(true);
     expect(await submit.reason()).toBe('2 things left');
@@ -21,7 +21,7 @@ test.describe('unblock button on /craft', () => {
   });
 
   test("shows a field's error without moving the rest of the form", async ({ page }) => {
-    const form = page.getByRole('form', { name: 'Blocked by the form' });
+    const form = page.getByRole('form', { name: 'With unblock-button' });
     // Relative to the form, because focusing the field can scroll the page.
     const offset = () =>
       form.evaluate((element) => {
@@ -37,7 +37,7 @@ test.describe('unblock button on /craft', () => {
   });
 
   test('submits with Enter once the form is filled', async ({ page }) => {
-    const form = page.getByRole('form', { name: 'Blocked by the form' });
+    const form = page.getByRole('form', { name: 'With unblock-button' });
     await form.getByRole('textbox', { name: 'Full name' }).fill('Sam Rivera');
     await form.getByRole('textbox', { name: 'Licence number' }).fill('D123-4567');
     const submit = unblockButtonPlaywright(form.locator('unblock-button'));
@@ -68,14 +68,14 @@ test.describe('unblock button on /craft', () => {
   test("marks an unavailable button with a dashed outline the page's styles can't remove", async ({
     page,
   }) => {
-    const submit = page.getByRole('form', { name: 'Blocked by the form' }).getByRole('button', {
+    const submit = page.getByRole('form', { name: 'With unblock-button' }).getByRole('button', {
       name: 'Submit',
     });
     await expect(submit).toHaveCSS('outline-style', 'dashed');
   });
 
   test('starts the form over', async ({ page }) => {
-    const form = page.getByRole('form', { name: 'Blocked by the form' });
+    const form = page.getByRole('form', { name: 'With unblock-button' });
     const submit = unblockButtonPlaywright(form.locator('unblock-button'));
     await submit.press();
     await form.getByRole('textbox', { name: 'Full name' }).fill('Sam Rivera');
@@ -90,5 +90,30 @@ test.describe('unblock button on /craft', () => {
       'As it appears on your licence.',
     );
     await expect.poll(() => submit.reason()).toBe('2 things left');
+  });
+
+  test('is linked from the Craft page', async ({ page }) => {
+    await page.goto('/craft');
+    await page.getByRole('link', { name: 'Unblock button' }).click();
+    await expect(page).toHaveURL(/\/craft\/unblock-button$/);
+  });
+
+  test('compares against a plain disabled button, which keyboard users never reach', async ({
+    page,
+  }) => {
+    const form = page.getByRole('form', { name: 'A plain disabled button' });
+    await expect(form.getByRole('button', { name: 'Submit' })).toBeDisabled();
+    await form.getByRole('textbox', { name: 'Licence number' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(form.getByRole('button', { name: 'Submit' })).not.toBeFocused();
+    await expect(form.getByText(/^Skipped Submit/)).toBeVisible();
+  });
+
+  test('shows what a screen reader hears on the unblock button', async ({ page }) => {
+    const form = page.getByRole('form', { name: 'With unblock-button' });
+    await form.getByRole('textbox', { name: 'Licence number' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(form.getByRole('button', { name: 'Submit' })).toBeFocused();
+    await expect(form.getByText('Submit, dimmed, button. 2 things left.')).toBeVisible();
   });
 });

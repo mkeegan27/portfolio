@@ -1,21 +1,28 @@
 /*
- * Component tokens are the override points; they default to the shared semantic tokens, so the
- * button follows whatever theme the page uses.
+ * Component tokens are the override points. They default to the shared semantic tokens, so the
+ * button follows whatever theme the page uses, and fall back to system colors on a page without
+ * @mikekeegan/tokens.
  */
 @layer mikekeegan {
   unblock-button {
-    --unblock-button-gap: var(--space-2);
-    --unblock-button-status-color: var(--color-text-muted);
-    --unblock-button-status-size: var(--text-small);
-    --unblock-button-unavailable-color: var(--color-text);
-    --unblock-button-unavailable-border: var(--color-text-muted);
+    --unblock-button-gap: var(--space-2, 0.5rem);
+    --unblock-button-status-color: var(
+      --color-text-muted,
+      color-mix(in srgb, CanvasText 70%, Canvas)
+    );
+    --unblock-button-status-size: var(--text-small, 0.875rem);
+    --unblock-button-unavailable-color: var(--color-text, CanvasText);
+    --unblock-button-unavailable-border: var(
+      --color-text-muted,
+      color-mix(in srgb, CanvasText 70%, Canvas)
+    );
     --unblock-button-unavailable-outline: 2px dashed var(--unblock-button-unavailable-border);
     --unblock-button-unavailable-outline-offset: -2px;
-    --unblock-button-panel-background: var(--color-background);
-    --unblock-button-panel-color: var(--color-text);
-    --unblock-button-panel-border: var(--color-border);
-    --unblock-button-panel-radius: var(--radius-medium);
-    --unblock-button-panel-padding: var(--space-3);
+    --unblock-button-panel-background: var(--color-background, Canvas);
+    --unblock-button-panel-color: var(--color-text, CanvasText);
+    --unblock-button-panel-border: var(--color-border, color-mix(in srgb, CanvasText 25%, Canvas));
+    --unblock-button-panel-radius: var(--radius-medium, 0.75rem);
+    --unblock-button-panel-padding: var(--space-3, 1rem);
     --unblock-button-panel-offset: calc(100% + var(--unblock-button-gap));
 
     position: relative;

@@ -22,8 +22,19 @@ const actionMarkup = `<unblock-button
   <button type="button">Renew online</button>
 </unblock-button>`;
 
-const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
-<script type="module" src="unblock-button.js"></script>`;
+const installMarkup = `npm install @mikekeegan/unblock-button`;
+
+const importMarkup = `import { defineUnblockButton } from '@mikekeegan/unblock-button';
+import '@mikekeegan/unblock-button/unblock-button.css';
+
+defineUnblockButton();`;
+
+const reactMarkup = `import { UnblockButton } from '@mikekeegan/unblock-button/react';`;
+
+const scriptMarkup = `<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@mikekeegan/unblock-button/src/unblock-button.css">
+<script type="module"
+  src="https://cdn.jsdelivr.net/npm/@mikekeegan/unblock-button/dist/unblock-button.js"></script>`;
 ---
 
 <Base
@@ -106,8 +117,17 @@ const setupMarkup = `<link rel="stylesheet" href="unblock-button.css">
   </Section>
 
   <Section index={3} label="Setup">
-    <p>One stylesheet and one script, on any page. There's a React wrapper too.</p>
-    <pre><code>{setupMarkup}</code></pre>
+    <p>Install it from npm, then register the element once.</p>
+    <pre><code>{installMarkup}</code></pre>
+    <pre><code>{importMarkup}</code></pre>
+    <p>In React, use the wrapper instead.</p>
+    <pre><code>{reactMarkup}</code></pre>
+    <p>No build step? One stylesheet and one script tag on any page.</p>
+    <pre><code>{scriptMarkup}</code></pre>
+    <p>
+      It works without the rest of this site's design tokens; override the
+      <code>--unblock-button-*</code> custom properties to match yours.
+    </p>
     <p>
       <a href="/craft">All components</a>
     </p>

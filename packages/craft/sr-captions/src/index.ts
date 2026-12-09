@@ -8,10 +8,10 @@ export {
   type CaptionKind,
   type CaptionsText,
   type SrCaptionsElement,
-} from './element';
+} from './element.js';
 export {
   srCaptionsDom,
   srCaptionsPlaywright,
   type SrCaptionsApi,
   type LocatorLike,
-} from './adapter';
+} from './adapter.js';

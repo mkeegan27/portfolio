@@ -4,7 +4,7 @@
  * follows the accessible name rules and ARIA states itself, for the patterns Craft demos use.
  * Real screen readers word and order things differently, and users change their settings.
  */
-import { defaultRate, sayEvent, type CaptionKind, type SrCaptionsElement } from './element';
+import { defaultRate, sayEvent, type CaptionKind, type SrCaptionsElement } from './element.js';
 
 const live =
   '[aria-live]:not([aria-live="off"]),[role="status"],[role="alert"],[role="log"],output';

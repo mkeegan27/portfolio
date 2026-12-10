@@ -342,11 +342,23 @@ function create(): CustomElementConstructor {
 
       button.setAttribute('aria-expanded', 'true');
       button.setAttribute('aria-controls', panel.id);
+      // Hang the panel off the button itself, which may not be the element's last line when the
+      // reason wraps under it.
+      this.style.setProperty(
+        '--unblock-button-anchor',
+        `${String(button.offsetTop + button.offsetHeight)}px`,
+      );
       // Open toward whichever side has room, so a button near the edge keeps its panel on screen.
       panel.removeAttribute('data-align');
       if (panel.getBoundingClientRect().right > document.documentElement.clientWidth) {
         panel.dataset.align = 'end';
       }
+      const buttonBox = button.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      panel.style.setProperty(
+        '--unblock-button-caret',
+        `${String(buttonBox.left + buttonBox.width / 2 - panelBox.left)}px`,
+      );
       document.addEventListener('pointerdown', this.#onOutside);
       (label ? action : text).focus();
     }

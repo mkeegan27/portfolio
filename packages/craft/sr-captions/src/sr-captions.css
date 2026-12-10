@@ -87,7 +87,17 @@
     font-size: var(--text-small);
   }
 
-  sr-captions [data-part='note'],
+  /* A footnote to the label, not a control: no box, and quieter than the label itself. */
+  sr-captions [data-part='note'] {
+    color: var(--sr-captions-muted);
+    font-style: italic;
+  }
+
+  sr-captions [data-part='note']::before {
+    content: '· ';
+    font-style: normal;
+  }
+
   sr-captions [data-part='tag'] {
     padding-inline: var(--space-1);
     border: 1px solid currentcolor;
@@ -97,21 +107,50 @@
     font-size: var(--text-small);
   }
 
+  /*
+   * A small text toggle, not a big button: it's an extra, and the captions are the point. The
+   * tap area stays 44px tall; the negative margin keeps that from making the header taller.
+   */
   sr-captions [data-part='speak'] {
-    min-block-size: 2.75rem;
-    padding-inline: var(--space-2);
-    border: 1px solid var(--sr-captions-muted);
+    --sr-captions-speak-target: 2.75rem;
+    --sr-captions-speak-pull: calc((var(--sr-captions-speak-target) - 1lh) / -2);
+
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-block-size: var(--sr-captions-speak-target);
+    margin-block: var(--sr-captions-speak-pull);
+    padding-inline: var(--space-1);
+    border: 0;
     border-radius: var(--radius-small);
     background: transparent;
-    color: var(--sr-captions-ink);
+    color: var(--sr-captions-muted);
     font: inherit;
     cursor: pointer;
   }
 
+  /*
+   * An empty or filled dot, so on and off differ by shape as well as color. Drawn, not typed, so
+   * a screen reader doesn't read a circle character as part of the button's name.
+   */
+  sr-captions [data-part='speak']::before {
+    --sr-captions-dot: 0.6em;
+    --sr-captions-dot-radius: 50%;
+
+    inline-size: var(--sr-captions-dot);
+    block-size: var(--sr-captions-dot);
+    border: 1px solid currentcolor;
+    border-radius: var(--sr-captions-dot-radius);
+    content: '';
+  }
+
   sr-captions [data-part='speak'][aria-pressed='true'] {
+    color: var(--sr-captions-ink);
+  }
+
+  sr-captions [data-part='speak'][aria-pressed='true']::before {
     border-color: var(--sr-captions-accent);
     background: var(--sr-captions-accent);
-    color: var(--sr-captions-accent-ink);
   }
 
   sr-captions [data-part='speak']:focus-visible {
@@ -187,8 +226,12 @@
       color: GrayText;
     }
 
-    sr-captions [data-part='word'][data-current],
-    sr-captions [data-part='speak'][aria-pressed='true'] {
+    sr-captions [data-part='speak'][aria-pressed='true']::before {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    sr-captions [data-part='word'][data-current] {
       background: Highlight;
       box-shadow: none;
       color: HighlightText;

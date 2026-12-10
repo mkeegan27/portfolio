@@ -102,3 +102,23 @@ Every word it shows comes from you, except two English defaults you can replace:
 ## Theming
 
 Override the `--unblock-button-*` custom properties. They default to the semantic tokens in `@mikekeegan/tokens`, and to system colors on a page without them.
+
+The action in the panel is a button (or a link, with `disabled-action-href`) you style the same way:
+
+```css
+#renew {
+  --unblock-button-action-background: transparent;
+  --unblock-button-action-color: var(--brand);
+  --unblock-button-action-border: var(--brand);
+  --unblock-button-action-radius: 999px;
+}
+```
+
+| Property                                                                                                | What it changes                                |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `--unblock-button-action-background`, `-action-color`, `-action-border`                                 | The action's colors. Defaults to the accent.   |
+| `--unblock-button-action-radius`, `-action-padding`, `-action-font-weight`                              | Its shape and weight.                          |
+| `--unblock-button-panel-background`, `-panel-color`, `-panel-border`, `-panel-radius`, `-panel-padding` | The panel the action sits in.                  |
+| `--unblock-button-caret-size`                                                                           | The caret that points the panel at the button. |
+
+For anything else, select `unblock-button [data-part='action']` or `[data-part='panel']`. Component styles are in `@layer mikekeegan`, so a plain selector wins.

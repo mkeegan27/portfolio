@@ -16,6 +16,70 @@
   border-radius: var(--radius-medium);
 }
 
+.demo .demo-tag {
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* The "after" card is the one to look at, so it gets the accent and a filled tag. */
+.demo[data-demo-form='unblock'] {
+  border-color: var(--color-accent);
+}
+
+.demo[data-demo-form='unblock'] .demo-tag {
+  background: var(--color-accent);
+  color: var(--color-background);
+}
+
+.demo-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-small);
+}
+
+.demo-options legend {
+  float: inline-start;
+  margin-inline-end: var(--space-1);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-code);
+}
+
+.demo-options label {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-block-size: 2.75rem;
+  cursor: pointer;
+}
+
+/* The same three looks the markup shows, set only through the component's own properties. */
+#renew[data-action-style='outline'] {
+  --unblock-button-action-background: transparent;
+  --unblock-button-action-color: var(--color-accent);
+  --unblock-button-action-border: var(--color-accent);
+  --unblock-button-action-radius: 999px;
+}
+
+#renew[data-action-style='text'] {
+  --unblock-button-action-background: transparent;
+  --unblock-button-action-color: var(--color-accent);
+  --unblock-button-action-border: transparent;
+  --unblock-button-action-padding: 0;
+  --unblock-button-action-font-weight: 400;
+}
+
+#renew[data-action-style='text'] [data-part='action'] {
+  text-decoration: underline;
+}
+
 .demo p {
   margin: 0;
 }

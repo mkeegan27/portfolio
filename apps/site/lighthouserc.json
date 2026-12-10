@@ -2,7 +2,6 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["/index.html", "/work.html", "/craft.html", "/colophon.html"],
       "numberOfRuns": 3
     },
     "assert": {

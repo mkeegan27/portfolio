@@ -23,3 +23,32 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/*
+ * Until Plex arrives, text is drawn in a system monospace scaled to Plex's character width and
+ * line metrics. Ink sets whole pages in mono, so a fallback just 0.3% wider than Plex still moved
+ * line breaks, and the page, when the font swapped in. Each system font gets its own family name:
+ * a face whose local() sources are all missing falls through to the next family in the stack.
+ * Plex Mono: 600 advance, 1025 ascent, 275 descent per 1000 units.
+ */
+@font-face {
+  font-family: 'IBM Plex Mono Fallback Menlo';
+
+  /* Menlo (macOS) is drawn from DejaVu Sans Mono (Linux); both are 1233/2048 wide. */
+  src: local('Menlo'), local('Menlo Regular'), local('DejaVu Sans Mono');
+  size-adjust: 99.66%;
+  ascent-override: 102.85%;
+  descent-override: 27.59%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono Fallback Consolas';
+
+  /* Consolas (Windows) is 1126/2048 wide, much narrower than Plex. */
+  src: local('Consolas');
+  size-adjust: 109.13%;
+  ascent-override: 93.92%;
+  descent-override: 25.2%;
+  line-gap-override: 0%;
+}

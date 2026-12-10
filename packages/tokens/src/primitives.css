@@ -32,7 +32,9 @@
     --palette-orange-600: oklch(54% 0.2 38deg);
     --font-stack-sans: system-ui, -apple-system, 'Segoe UI', roboto, sans-serif;
     --font-stack-serif: charter, 'Bitstream Charter', 'Iowan Old Style', georgia, serif;
-    --font-stack-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', menlo, consolas, monospace;
+    --font-stack-mono:
+      'IBM Plex Mono', 'IBM Plex Mono Fallback Menlo', 'IBM Plex Mono Fallback Consolas',
+      ui-monospace, 'SF Mono', menlo, consolas, monospace;
     --size-0: 0.875rem;
     --size-1: 1rem;
     --size-2: 1.25rem;

@@ -1,4 +1,7 @@
-/* Paper: warm and serif. Always light, whatever the OS color scheme. */
+/*
+ * Paper: a printed page. Warm, serif and always light, set as one centered column with justified,
+ * hyphenated text, roomy margins, and a short centered rule between sections instead of a full one.
+ */
 @layer mikekeegan {
   :root[data-theme='paper'],
   [data-theme-preview='paper'] {
@@ -13,7 +16,29 @@
     --color-focus: var(--palette-rust-700);
     --font-body: var(--font-stack-serif);
     --font-heading: var(--font-stack-serif);
+    --font-label: var(--font-stack-serif);
+    --leading-body: 1.75;
     --radius-small: var(--round-1);
     --radius-medium: var(--round-1);
+    --layout-width: 40rem;
+    --layout-flow: column;
+    --layout-justify: center;
+    --layout-align: center;
+    --layout-text-align: justify;
+    --layout-hyphens: auto;
+    --layout-measure-margin: auto;
+    --layout-section-space: var(--space-6);
+    --layout-section-columns: minmax(0, 1fr);
+    --layout-rule: 1px solid var(--color-text-muted);
+    --layout-rule-image: linear-gradient(
+      to right,
+      transparent calc(50% - 1.5rem),
+      var(--color-text-muted) 0 calc(50% + 1.5rem),
+      transparent 0
+    );
+    --layout-facts-columns: minmax(0, 1fr) minmax(0, 1fr);
+    --layout-facts-key-align: end;
+    --label-case: uppercase;
+    --label-tracking: 0.2em;
   }
 }

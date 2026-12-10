@@ -35,6 +35,38 @@
     --radius-medium: var(--round-2);
     --duration-short: var(--time-1);
     --duration-medium: var(--time-2);
+
+    /*
+     * Layout: where things sit, not only how they look, so a preset can move the page around.
+     * These values are the Default layout: a label column beside the content, all flush left.
+     */
+    --layout-width: 60rem;
+    --layout-flow: row;
+    --layout-justify: space-between;
+    --layout-align: start;
+    --layout-text-align: start;
+    --layout-hyphens: manual;
+    --layout-measure-margin: 0;
+    --layout-section-space: var(--space-5);
+    --layout-section-gap: var(--space-4);
+    --layout-section-columns: 12rem minmax(0, 1fr);
+    --layout-section-body-column: auto;
+    --layout-section-label-column: auto;
+    --layout-label-position: static;
+    --layout-rule: 1px solid var(--color-border);
+    --layout-rule-image: none;
+    --layout-label-writing-mode: horizontal-tb;
+    --layout-label-rotate: none;
+    --layout-facts-columns: max-content minmax(0, 1fr);
+    --layout-facts-key-align: start;
+    --font-label: var(--font-code);
+    --label-size: var(--text-small);
+    --label-weight: 400;
+    --label-case: lowercase;
+    --label-tracking: normal;
+    --text-lede: var(--text-body);
+    --weight-display: 500;
+    --tracking-display: -0.02em;
   }
 
   @media (prefers-color-scheme: dark) {

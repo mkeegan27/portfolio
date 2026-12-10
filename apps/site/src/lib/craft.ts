@@ -10,9 +10,8 @@ export const craftComponents: readonly CraftComponent[] = [
   {
     slug: 'unblock-button',
     title: 'Unblock button',
-    // Placeholder until Mike writes it.
     summary:
-      "A button that can't be disabled without saying why, and a press always leads somewhere.",
+      'Disabled buttons are a dead end. This one always tells people what to do next, so they never feel stuck.',
     pkg: '@mikekeegan/unblock-button',
   },
 ];

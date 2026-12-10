@@ -1,0 +1,13 @@
+---
+import { craftComponents } from '../lib/craft';
+import EntryList, { type Entry } from './EntryList.astro';
+
+const entries = craftComponents.map(({ slug, title, summary, pkg }): Entry => ({
+  title,
+  href: `/craft/${slug}`,
+  meta: [{ text: pkg }],
+  summary,
+}));
+---
+
+<EntryList entries={entries} empty="Components are on the way." />

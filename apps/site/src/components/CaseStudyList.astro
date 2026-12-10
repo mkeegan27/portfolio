@@ -1,37 +1,25 @@
 ---
 import { getCollection } from 'astro:content';
 import { listCaseStudies, workHref } from '../lib/case-studies';
+import EntryList, { type Entry } from './EntryList.astro';
 
-const caseStudies = listCaseStudies(await getCollection('work'), {
+const entries = listCaseStudies(await getCollection('work'), {
   includeDrafts: import.meta.env.DEV,
+}).map((entry): Entry => {
+  const { title, summary, published, url } = entry.data;
+  return {
+    title,
+    href: workHref(entry),
+    meta: [
+      ...(url ? [{ text: new URL(url).host }] : []),
+      {
+        text: String(published.getUTCFullYear()),
+        datetime: published.toISOString().slice(0, 10),
+      },
+    ],
+    summary,
+  };
 });
 ---
 
-{caseStudies.length > 0 ? (
-  <ol class="case-studies">
-    {caseStudies.map((entry) => {
-      const { data } = entry;
-      const href = workHref(entry);
-      return (
-        <li>
-          {href ? (
-            <a class="case-study-link" href={href}>
-              {data.title}
-            </a>
-          ) : (
-            <span class="case-study-link">{data.title}</span>
-          )}
-          <span class="meta">
-            {href?.startsWith('https://') && `${new URL(href).host} · `}
-            <time datetime={data.published.toISOString().slice(0, 10)}>
-              {data.published.getUTCFullYear()}
-            </time>
-          </span>
-          <p>{data.summary}</p>
-        </li>
-      );
-    })}
-  </ol>
-) : (
-  <p class="placeholder">Case studies are on the way.</p>
-)}
+<EntryList entries={entries} empty="Case studies are on the way." />

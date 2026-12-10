@@ -75,9 +75,17 @@ const isCurrent = (href: string) =>
       <slot />
     </main>
     <footer class="site-footer">
-      <a class="contact" href="mailto:hi@mikekeegan.com">
-        hi@mikekeegan.com
-      </a>
+      <ul class="contact" aria-label="Contact">
+        <li>
+          <a href="mailto:hi@mikekeegan.com">hi@mikekeegan.com</a>
+        </li>
+        <li>
+          <a href="https://github.com/mkeegan27">GitHub</a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/michaelekeegan/">LinkedIn</a>
+        </li>
+      </ul>
       <ul class="build-facts" aria-label="This build">
         {
           // The weight is measured after a production build, so dev has nothing to show.

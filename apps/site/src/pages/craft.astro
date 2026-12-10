@@ -1,15 +1,7 @@
 ---
+import CraftList from '../components/CraftList.astro';
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
-
-const components = [
-  {
-    href: '/craft/unblock-button',
-    title: 'Unblock button',
-    summary:
-      'Disabled buttons are a dead end. This one always tells people what to do next, so they never feel stuck.',
-  },
-];
 ---
 
 <Base title="Craft" description="Small, well-tested components by Mike Keegan.">
@@ -20,15 +12,8 @@ const components = [
       test. If a theme switch looks right everywhere, it's a strong signal that the whole app is put
       together thoughtfully. Try the themes up top.
     </p>
-    <ol class="case-studies">
-      {components.map(({ href, title, summary }) => (
-        <li>
-          <a class="case-study-link" href={href}>
-            {title}
-          </a>
-          <p>{summary}</p>
-        </li>
-      ))}
-    </ol>
+  </Section>
+  <Section index={1} label="Components">
+    <CraftList />
   </Section>
 </Base>

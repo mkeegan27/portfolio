@@ -5,6 +5,7 @@ import { themeStorageKey, themes } from '../src/lib/themes';
 const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
+  { path: '/work/sports-parity', heading: 'Sports parity', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
   { path: '/play', heading: 'Play', nav: 'Play' },
@@ -123,12 +124,21 @@ test('ignores a saved theme that does not exist', async ({ page }) => {
   await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 });
 
-test('shows the contact email on every page', async ({ page }) => {
+test('shows the contact links on every page', async ({ page }) => {
   for (const { path } of pages) {
     await page.goto(path);
-    await expect(page.getByRole('link', { name: 'hi@mikekeegan.com' })).toHaveAttribute(
+    const contact = page.getByRole('list', { name: 'Contact' });
+    await expect(contact.getByRole('link', { name: 'hi@mikekeegan.com' })).toHaveAttribute(
       'href',
       'mailto:hi@mikekeegan.com',
+    );
+    await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/mkeegan27',
+    );
+    await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/michaelekeegan/',
     );
   }
 });
@@ -142,14 +152,28 @@ test('links the colophon to the commit it was built from', async ({ page }) => {
   );
 });
 
-test('links a project without a written case study to the project itself', async ({ page }) => {
+test('links a written case study to its page, and the page to the project', async ({ page }) => {
   await page.goto('/work');
-  await expect(page.getByRole('link', { name: 'Sports parity' })).toHaveAttribute(
+  await page.getByRole('link', { name: 'Sports parity' }).click();
+  await expect(page).toHaveURL(/\/work\/sports-parity$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sports parity' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'parity.mikekeegan.com' })).toHaveAttribute(
     'href',
     'https://parity.mikekeegan.com',
   );
-  const response = await page.goto('/work/sports-parity');
-  expect(response?.status()).toBe(404);
+});
+
+test('lists Work and Craft the same way on the home page', async ({ page }) => {
+  await page.goto('/');
+  for (const [section, entry] of [
+    ['Work', 'Sports parity'],
+    ['Craft', 'Unblock button'],
+  ] as const) {
+    const list = page
+      .locator('section', { has: page.getByRole('heading', { level: 2, name: section }) })
+      .getByRole('list');
+    await expect(list.getByRole('link', { name: entry })).toBeVisible();
+  }
 });
 
 test('ships its CSS inside each page, so the first frame is already styled', async ({ page }) => {

@@ -49,7 +49,44 @@ jobs:
       - run: pnpm --filter @mikekeegan/site exec playwright install --with-deps chromium firefox webkit
       - run: pnpm build
       - run: pnpm test:e2e
-      - run: pnpm lighthouse
+
+  # Lighthouse on every page, mobile and desktop, held to the budgets in lighthouserc.json. One
+  # theme per job, so the four run side by side. The list must match src/lib/themes.ts (a unit
+  # test checks it).
+  lighthouse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        theme: [default, paper, ink, signal]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mikekeegan/site exec playwright install --with-deps chromium
+      - run: pnpm build
+      - working-directory: apps/site
+        env:
+          THEME: ${{ matrix.theme }}
+        run: node scripts/lighthouse.ts "$THEME"
+      - working-directory: apps/site
+        run: pnpm exec lhci assert
+      # Every report, to see what went over budget.
+      - if: failure()
+        working-directory: apps/site
+        run: pnpm exec lhci upload
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ matrix.theme }}
+          path: apps/site/.lighthouseci/
+          retention-days: 14
 
   # Every page in every theme: screenshots against the baselines in apps/site/e2e/screenshots, and
   # axe. It runs in the Playwright Docker image, the only place the baselines match.
@@ -82,7 +119,7 @@ jobs:
 
   # Ships only what passed every check: main goes to mikekeegan.com, a PR gets a preview URL.
   deploy:
-    needs: [check, browser, themes, gitleaks]
+    needs: [check, browser, lighthouse, themes, gitleaks]
     # PRs from forks can't read the Cloudflare secrets.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -105,7 +142,7 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # Runs on the exact files about to ship. The PR run in `browser` is the merge gate, so a
+      # Runs on the exact files about to ship. The PR run in `lighthouse` is the merge gate, so a
       # failure here only means the footer leaves the score out.
       - name: Lighthouse the build
         continue-on-error: true

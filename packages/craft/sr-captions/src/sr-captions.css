@@ -46,6 +46,36 @@
     line-height: var(--leading-body);
   }
 
+  /*
+   * The panel only exists once the script defines the element. Until then an empty box of the
+   * same size holds its place, so the page doesn't jump when it arrives. Only when scripting is
+   * on: without JavaScript there's no panel to wait for.
+   */
+  @media (scripting: enabled) {
+    sr-captions:not(:defined)::after {
+      /* The head is one line of small text, plus the read-aloud button when there is one. */
+      --sr-captions-head: calc(var(--text-small) * var(--leading-body));
+
+      content: '';
+      flex: 2 1 var(--sr-captions-min);
+      order: 1;
+      min-block-size: calc(
+        var(--space-2) + var(--space-3) + 2px + var(--sr-captions-head) + var(--space-2) + 4lh +
+          var(--space-1)
+      );
+      font-size: var(--text-body);
+      line-height: var(--leading-body);
+    }
+
+    /*
+     * In a narrow panel the read-aloud button wraps under the label, which is when the panel sits
+     * under the demo and its height moves the page. Side by side, the demo sets the height.
+     */
+    sr-captions[speak]:not(:defined)::after {
+      --sr-captions-head: calc(var(--text-small) * var(--leading-body) + var(--space-2) + 2.75rem);
+    }
+  }
+
   sr-captions [data-part='head'] {
     display: flex;
     flex-wrap: wrap;

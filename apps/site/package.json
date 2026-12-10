@@ -12,7 +12,7 @@
     "test:themes": "playwright test --project themes-desktop themes-mobile",
     "test:themes:docker": "scripts/themes-in-docker.sh",
     "test:live": "playwright test --config playwright.live.config.ts",
-    "lighthouse": "lhci autorun",
+    "lighthouse": "node scripts/lighthouse.ts && lhci assert",
     "stamp-lighthouse": "node scripts/stamp-lighthouse.ts",
     "check-headers": "node scripts/check-headers.ts"
   },
@@ -25,6 +25,8 @@
     "@resvg/resvg-js": "2.6.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "lighthouse": "13.6.0",
+    "puppeteer-core": "25.19.0",
     "satori": "0.64.3",
     "wrangler": "4.171.0"
   },

@@ -47,6 +47,15 @@ code {
   font-family: var(--font-code);
 }
 
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: absolute;
   inset-block-start: var(--space-2);
@@ -96,7 +105,8 @@ code {
   color: var(--color-accent);
 }
 
-.section-body > :first-child {
+.section-body > :first-child,
+.section-body > .visually-hidden:first-child + * {
   margin-block-start: 0;
 }
 
@@ -124,13 +134,13 @@ code {
   font-size: var(--text-small);
 }
 
-.case-studies {
+.entries {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.case-studies li {
+.entries li {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
@@ -139,24 +149,39 @@ code {
   padding-block: var(--space-3);
 }
 
-.case-studies li + li {
+.entries li + li {
   border-block-start: 1px dashed var(--color-border);
 }
 
-.case-study-link {
+/* Flush with the section label beside it, and with whatever follows. */
+.entries li:first-child {
+  padding-block-start: 0;
+}
+
+.entries li:last-child {
+  padding-block-end: 0;
+}
+
+.entry-link {
   font-size: var(--text-large);
   font-weight: 500;
   text-decoration: none;
 }
 
-.case-study-link:hover {
+.entry-link:hover {
   text-decoration: underline;
 }
 
-.case-studies p {
+.entries p {
   flex-basis: 100%;
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.see-all {
+  margin-block-start: var(--space-4);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
 }
 
 .facts {
@@ -194,10 +219,11 @@ code {
   font-size: var(--text-small);
 }
 
-.contact {
+.contact a {
   color: var(--color-text);
 }
 
+.contact,
 .build-facts {
   display: flex;
   flex-wrap: wrap;

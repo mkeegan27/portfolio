@@ -30,6 +30,12 @@ const { Content } = await render(entry);
         <time datetime={entry.data.published.toISOString().slice(0, 10)}>
           {entry.data.published.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
         </time>
+        {entry.data.url && (
+          <>
+            {' · '}
+            <a href={entry.data.url}>{new URL(entry.data.url).host}</a>
+          </>
+        )}
       </p>
       <Content />
     </article>

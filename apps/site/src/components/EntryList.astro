@@ -1,0 +1,44 @@
+---
+export interface Entry {
+  title: string;
+  /** Unlinked entries still list, so a project shows up before it has anywhere to go. */
+  href: string | undefined;
+  /** Short facts on the title's line, like where it lives and when. */
+  meta: readonly { text: string; datetime?: string }[];
+  summary: string;
+}
+
+interface Props {
+  entries: readonly Entry[];
+  empty: string;
+}
+
+const { entries, empty } = Astro.props;
+---
+
+{entries.length > 0 ? (
+  <ol class="entries">
+    {entries.map(({ title, href, meta, summary }) => (
+      <li>
+        {href ? (
+          <a class="entry-link" href={href}>
+            {title}
+          </a>
+        ) : (
+          <span class="entry-link">{title}</span>
+        )}
+        <span class="meta">
+          {meta.map(({ text, datetime }, i) => (
+            <>
+              {i > 0 && ' · '}
+              {datetime ? <time datetime={datetime}>{text}</time> : text}
+            </>
+          ))}
+        </span>
+        <p>{summary}</p>
+      </li>
+    ))}
+  </ol>
+) : (
+  <p class="placeholder">{empty}</p>
+)}

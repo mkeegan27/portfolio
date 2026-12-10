@@ -6,9 +6,8 @@ const components = [
   {
     href: '/craft/unblock-button',
     title: 'Unblock button',
-    // Placeholder until Mike writes it.
     summary:
-      "A button that can't be disabled without saying why, and a press always leads somewhere.",
+      'Disabled buttons are a dead end. This one always tells people what to do next, so they never feel stuck.',
   },
 ];
 ---
@@ -17,8 +16,9 @@ const components = [
   <Section index={0} label="Craft" labelAs="h1">
     <p class="lede">
       Small, focused components for problems I keep running into. Each one has to work when it's
-      added by itself, by any team, and still feel like part of one app. Retheming is the test: if a
-      theme switch looks right everywhere, the pieces fit together. Try the themes up top.
+      added by itself, by any team, and still feel like part of one app. Retheming is my favorite
+      test. If a theme switch looks right everywhere, it's a strong signal that the whole app is put
+      together thoughtfully. Try the themes up top.
     </p>
     <ol class="case-studies">
       {components.map(({ href, title, summary }) => (

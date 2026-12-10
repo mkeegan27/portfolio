@@ -92,6 +92,10 @@ code {
 
   /* Start-aligned, so a sideways label still reads from the top of its section. */
   .section-label {
+    position: var(--layout-label-position);
+    inset-block-start: var(--space-4);
+    grid-row: 1;
+    grid-column: var(--layout-section-label-column);
     align-self: start;
     writing-mode: var(--layout-label-writing-mode);
     rotate: var(--layout-label-rotate);
@@ -271,17 +275,20 @@ code {
   list-style: none;
 }
 
-/* Header: name, nav and theme swatches on one hairline-ruled row. */
+/*
+ * Header: name, nav and theme swatches on one ruled row. It ignores the layout tokens on purpose:
+ * the swatches stay in the same spot whichever theme is on, so switching never moves the button
+ * that was just pressed.
+ */
 
 .site-header {
-  display: flex;
-  flex-flow: var(--layout-flow) wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-3) var(--space-4);
-  align-items: center;
-  justify-content: var(--layout-justify);
+  align-items: start;
+  inline-size: min(60rem, 100% - var(--space-4) * 2);
   padding-block: var(--space-4);
   border-block-end: var(--layout-rule);
-  border-image: var(--layout-rule-image) 1;
   font-family: var(--font-label);
   font-size: var(--text-small);
   text-transform: lowercase;
@@ -289,18 +296,17 @@ code {
 
 .site-header nav {
   display: flex;
-  flex: 1;
-  flex-flow: var(--layout-flow) wrap;
-  gap: var(--space-3) var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
   align-items: center;
-  justify-content: var(--layout-justify);
+  justify-content: space-between;
+  min-block-size: 1.5rem;
 }
 
 .site-header ul {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
-  justify-content: var(--layout-align);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -346,8 +352,7 @@ code {
 
 @media (forced-colors: active) {
   /* A drawn rule is an image, which forced colors may drop, so fall back to the plain border. */
-  .section,
-  .site-header {
+  .section {
     border-image: none;
   }
 

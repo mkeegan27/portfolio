@@ -214,6 +214,13 @@ test.describe('layout presets', () => {
     expect(Math.abs(label.x + label.width / 2 - viewport / 2)).toBeLessThan(2);
   });
 
+  test('puts each section label in a right-hand margin in the ink theme', async ({ page }) => {
+    await saveTheme(page, 'ink');
+    await page.goto('/');
+    const { label, body } = await sectionBoxes(page);
+    expect(body.x + body.width).toBeLessThanOrEqual(label.x);
+  });
+
   test('runs each section label up the edge in the signal theme', async ({ page }) => {
     await saveTheme(page, 'signal');
     await page.goto('/');
@@ -221,4 +228,14 @@ test.describe('layout presets', () => {
     expect(label.x + label.width).toBeLessThan(body.x);
     expect(label.height).toBeGreaterThan(label.width);
   });
+});
+
+test('keeps the theme swatches in place whichever theme is on', async ({ page }) => {
+  await page.goto('/');
+  const group = page.getByRole('group', { name: 'Theme' });
+  const before = await group.boundingBox();
+  for (const theme of themes) {
+    await group.getByRole('button', { name: new RegExp(`^${theme}$`, 'i') }).click();
+    expect(await group.boundingBox()).toEqual(before);
+  }
 });

@@ -51,6 +51,8 @@
     --layout-section-gap: var(--space-4);
     --layout-section-columns: 12rem minmax(0, 1fr);
     --layout-section-body-column: auto;
+    --layout-section-label-column: auto;
+    --layout-label-position: static;
     --layout-rule: 1px solid var(--color-border);
     --layout-rule-image: none;
     --layout-label-writing-mode: horizontal-tb;

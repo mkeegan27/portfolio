@@ -21,7 +21,6 @@
     --leading-heading: 0.95;
     --radius-small: var(--round-0);
     --radius-medium: var(--round-0);
-    --layout-width: 72rem;
     --layout-section-space: var(--space-4);
     --layout-section-gap: var(--space-4);
     --layout-section-columns: min-content minmax(0, 1fr) minmax(0, 2fr);

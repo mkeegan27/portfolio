@@ -1,4 +1,8 @@
-/* Ink: dark, monospaced and warm. Always dark, whatever the OS color scheme. */
+/*
+ * Ink: a notebook in the margins. Dark, monospaced and warm, always dark. The content comes first,
+ * with section labels as notes in a right-hand margin that stay in view while their section
+ * scrolls past. Spacing is tight and sections are ruled off with dashes.
+ */
 @layer mikekeegan {
   :root[data-theme='ink'],
   [data-theme-preview='ink'] {
@@ -13,5 +17,12 @@
     --color-focus: var(--palette-amber-300);
     --font-body: var(--font-stack-mono);
     --font-heading: var(--font-stack-mono);
+    --leading-body: 1.5;
+    --layout-section-space: var(--space-4);
+    --layout-section-columns: minmax(0, 1fr) 10rem;
+    --layout-section-label-column: 2;
+    --layout-label-position: sticky;
+    --layout-rule: 1px dashed var(--color-border);
+    --label-tracking: 0.02em;
   }
 }

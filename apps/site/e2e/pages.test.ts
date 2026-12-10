@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { themeStorageKey, themes } from '../src/lib/themes';
+import { themeStorageKey } from '../src/lib/themes';
 
+// Looks and axe in every theme are in themes.test.ts.
 const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
@@ -42,25 +43,6 @@ for (const { path, heading, nav } of pages) {
           'page',
         );
       }
-    });
-
-    for (const theme of themes) {
-      for (const colorScheme of ['light', 'dark'] as const) {
-        test(`has no axe violations in the ${theme} theme, ${colorScheme} mode`, async ({
-          page,
-        }) => {
-          await page.emulateMedia({ colorScheme });
-          await saveTheme(page, theme);
-          await page.goto(path);
-          await expectNoAxeViolations(page);
-        });
-      }
-    }
-
-    test('has no axe violations in forced colors', async ({ page }) => {
-      await page.emulateMedia({ forcedColors: 'active' });
-      await page.goto(path);
-      await expectNoAxeViolations(page);
     });
 
     test('runs no animations with reduced motion', async ({ page }) => {

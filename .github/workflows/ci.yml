@@ -51,6 +51,24 @@ jobs:
       - run: pnpm test:e2e
       - run: pnpm lighthouse
 
+  # Every page in every theme: screenshots against the baselines in apps/site/e2e/screenshots, and
+  # axe. It runs in the Playwright Docker image, the only place the baselines match.
+  themes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The runner's own Node is enough here: the script only reads versions from package.json.
+      - run: apps/site/scripts/themes-in-docker.sh
+      # The expected, actual and diff images of each failure, to see what changed.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: theme-screenshot-diffs
+          path: apps/site/test-results/
+          retention-days: 14
+
   gitleaks:
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +82,7 @@ jobs:
 
   # Ships only what passed every check: main goes to mikekeegan.com, a PR gets a preview URL.
   deploy:
-    needs: [check, browser, gitleaks]
+    needs: [check, browser, themes, gitleaks]
     # PRs from forks can't read the Cloudflare secrets.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest

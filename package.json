@@ -22,6 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "pnpm --filter @mikekeegan/site test:e2e",
+    "test:themes": "pnpm --filter @mikekeegan/site test:themes",
+    "test:themes:docker": "pnpm --filter @mikekeegan/site test:themes:docker",
     "lighthouse": "pnpm --filter @mikekeegan/site lighthouse",
     "changeset": "changeset",
     "check:packages": "scripts/check-packages.sh"

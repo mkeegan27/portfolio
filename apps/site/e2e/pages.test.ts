@@ -227,3 +227,59 @@ test('lists every indexable page in the sitemap, which robots.txt points to', as
       .sort(),
   );
 });
+
+// Layout presets only apply where the label sits beside the content, which needs a wide screen.
+test.describe('layout presets', () => {
+  test.beforeEach(({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 768, 'Sections stack on narrow screens.');
+  });
+
+  async function sectionBoxes(page: Page) {
+    const section = page.locator('.section').nth(1);
+    const label = await section.locator('.section-label').boundingBox();
+    const body = await section.locator('.section-body').boundingBox();
+    if (!label || !body) throw new Error('The section has no label or body to measure.');
+    return { label, body };
+  }
+
+  test('sets each section label beside its content in the default theme', async ({ page }) => {
+    await page.goto('/');
+    const { label, body } = await sectionBoxes(page);
+    expect(label.x + label.width).toBeLessThanOrEqual(body.x);
+    expect(label.height).toBeLessThan(label.width);
+  });
+
+  test('centers each section label above its content in the paper theme', async ({ page }) => {
+    await saveTheme(page, 'paper');
+    await page.goto('/');
+    const { label, body } = await sectionBoxes(page);
+    expect(label.y + label.height).toBeLessThanOrEqual(body.y);
+    const viewport = page.viewportSize()?.width ?? 0;
+    expect(Math.abs(label.x + label.width / 2 - viewport / 2)).toBeLessThan(2);
+  });
+
+  test('puts each section label in a right-hand margin in the ink theme', async ({ page }) => {
+    await saveTheme(page, 'ink');
+    await page.goto('/');
+    const { label, body } = await sectionBoxes(page);
+    expect(body.x + body.width).toBeLessThanOrEqual(label.x);
+  });
+
+  test('runs each section label up the edge in the signal theme', async ({ page }) => {
+    await saveTheme(page, 'signal');
+    await page.goto('/');
+    const { label, body } = await sectionBoxes(page);
+    expect(label.x + label.width).toBeLessThan(body.x);
+    expect(label.height).toBeGreaterThan(label.width);
+  });
+});
+
+test('keeps the theme swatches in place whichever theme is on', async ({ page }) => {
+  await page.goto('/');
+  const group = page.getByRole('group', { name: 'Theme' });
+  const before = await group.boundingBox();
+  for (const theme of themes) {
+    await group.getByRole('button', { name: new RegExp(`^${theme}$`, 'i') }).click();
+    expect(await group.boundingBox()).toEqual(before);
+  }
+});

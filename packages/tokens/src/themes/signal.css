@@ -1,4 +1,8 @@
-/* Signal: stark black on white, one loud accent, square corners. Always light. */
+/*
+ * Signal: a Swiss poster. Stark black on white with one loud accent and square corners, always
+ * light. Labels run up the left edge, the content sits off center on an uneven grid, headings
+ * are oversized and tight, and heavy black bars rule off each section.
+ */
 @layer mikekeegan {
   :root[data-theme='signal'],
   [data-theme-preview='signal'] {
@@ -11,7 +15,25 @@
     --color-border: var(--palette-neutral-300);
     --color-accent: var(--palette-orange-600);
     --color-focus: var(--palette-orange-600);
+    --text-lede: var(--size-3);
+    --text-display: var(--size-5);
+    --leading-body: 1.45;
+    --leading-heading: 0.95;
     --radius-small: var(--round-0);
     --radius-medium: var(--round-0);
+    --layout-width: 72rem;
+    --layout-section-space: var(--space-4);
+    --layout-section-gap: var(--space-4);
+    --layout-section-columns: min-content minmax(0, 1fr) minmax(0, 2fr);
+    --layout-section-body-column: 3;
+    --layout-rule: 0.25rem solid var(--color-text);
+    --layout-label-writing-mode: vertical-rl;
+    --layout-label-rotate: 180deg;
+    --label-size: var(--text-large);
+    --label-weight: 700;
+    --label-case: uppercase;
+    --label-tracking: 0.04em;
+    --weight-display: 800;
+    --tracking-display: -0.05em;
   }
 }

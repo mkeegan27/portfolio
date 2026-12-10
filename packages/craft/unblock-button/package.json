@@ -1,6 +1,6 @@
 {
   "name": "@mikekeegan/unblock-button",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A button that can't be disabled without a reason and a way to fix it.",
   "license": "MIT",
   "repository": {

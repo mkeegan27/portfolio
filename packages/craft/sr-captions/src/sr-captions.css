@@ -57,7 +57,17 @@
     font-size: var(--text-small);
   }
 
-  sr-captions [data-part='note'],
+  /* A footnote to the label, not a control: no box, and quieter than the label itself. */
+  sr-captions [data-part='note'] {
+    color: var(--sr-captions-muted);
+    font-style: italic;
+  }
+
+  sr-captions [data-part='note']::before {
+    content: '· ';
+    font-style: normal;
+  }
+
   sr-captions [data-part='tag'] {
     padding-inline: var(--space-1);
     border: 1px solid currentcolor;

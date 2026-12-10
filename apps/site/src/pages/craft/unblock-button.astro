@@ -23,6 +23,16 @@ const actionMarkup = `<unblock-button
   <button type="button">Renew online</button>
 </unblock-button>`;
 
+const actionStyles = ['filled', 'outline', 'text'] as const;
+
+const actionCss = `/* The action in the panel is yours to style. */
+#renew {
+  --unblock-button-action-background: transparent;
+  --unblock-button-action-color: var(--color-accent);
+  --unblock-button-action-border: var(--color-accent);
+  --unblock-button-action-radius: 999px;
+}`;
+
 const installMarkup = `npm install @mikekeegan/unblock-button`;
 
 const importMarkup = `import { defineUnblockButton } from '@mikekeegan/unblock-button';
@@ -59,10 +69,10 @@ const scriptMarkup = `<link rel="stylesheet"
     <p>The same form twice. Tab through each one, then try pressing Submit before filling it in.</p>
     <div class="demos">
       <sr-captions speak text-hint="Tab through the form. The disabled button is skipped.">
-        <LicenceForm id="plain" heading="A plain disabled button" variant="plain" />
+        <LicenceForm id="plain" tag="Before" heading="A plain disabled button" variant="plain" />
       </sr-captions>
       <sr-captions speak text-hint="Tab through the form.">
-        <LicenceForm id="unblock" heading="With unblock-button" variant="unblock" />
+        <LicenceForm id="unblock" tag="After" heading="With unblock-button" variant="unblock" />
       </sr-captions>
     </div>
     <details class="markup">
@@ -86,6 +96,7 @@ const scriptMarkup = `<link rel="stylesheet"
           <p>Your licence expires in 9 months.</p>
           <unblock-button
             id="renew"
+            data-action-style="filled"
             disabled-reason="Renewal opens 60 days before your licence expires."
             disabled-action="Remind me when it opens"
           >
@@ -93,6 +104,15 @@ const scriptMarkup = `<link rel="stylesheet"
               Renew online
             </button>
           </unblock-button>
+          <fieldset class="demo-options">
+            <legend>Action style</legend>
+            {actionStyles.map((style, index) => (
+              <label>
+                <input type="radio" name="action-style" value={style} checked={index === 0} />
+                {style}
+              </label>
+            ))}
+          </fieldset>
           <div class="demo-footer">
             <p class="demo-result" role="status"></p>
             <button class="demo-reset" type="button" data-reset-result>
@@ -105,6 +125,7 @@ const scriptMarkup = `<link rel="stylesheet"
     <details class="markup">
       <summary>Markup</summary>
       <pre><code>{actionMarkup}</code></pre>
+      <pre><code>{actionCss}</code></pre>
       <p>
         With <code>disabled-action-href</code> the action is a link. Without it, pressing the action
         fires a <code>disabled-action</code> event.
@@ -198,6 +219,11 @@ const scriptMarkup = `<link rel="stylesheet"
   renew?.addEventListener(actionEvent, () => {
     if (renewResult) renewResult.textContent = "We'll remind you. (Not really; this is a demo.)";
   });
+  for (const option of document.querySelectorAll<HTMLInputElement>('[name="action-style"]')) {
+    option.addEventListener('change', () => {
+      if (renew instanceof HTMLElement) renew.dataset.actionStyle = option.value;
+    });
+  }
   document.querySelector('[data-reset-result]')?.addEventListener('click', () => {
     if (renewResult) renewResult.textContent = '';
   });

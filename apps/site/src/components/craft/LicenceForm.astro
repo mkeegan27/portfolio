@@ -1,12 +1,14 @@
 ---
 interface Props {
   id: string;
+  /** A short marker shown before the heading, like "Before" or "After". */
+  tag: string;
   heading: string;
   /** `plain` is the usual disabled submit button, for comparison. */
   variant: 'plain' | 'unblock';
 }
 
-const { id, heading, variant } = Astro.props;
+const { id, tag, heading, variant } = Astro.props;
 const fields = [
   {
     name: 'full-name',
@@ -20,7 +22,7 @@ const fields = [
 
 <form class="demo" id={id} novalidate aria-labelledby={`${id}-heading`} data-demo-form={variant}>
   <h3 id={`${id}-heading`} class="demo-label">
-    {heading}
+    <span class="demo-tag">{tag}</span> {heading}
   </h3>
   {fields.map(({ name, label, hint, autocomplete }) => (
     <div class="field">

@@ -73,6 +73,34 @@ test.describe('unblock button page', () => {
       name: 'Submit',
     });
     await expect(submit).toHaveCSS('outline-style', 'dashed');
+    // The page gives the button a solid border, which would show through the dashes.
+    await expect(submit).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  });
+
+  test('hangs the action off the button and says the reason once', async ({ page }) => {
+    const group = page.getByRole('group', { name: 'Blocked by something else' });
+    const button = group.getByRole('button', { name: 'Renew online' });
+    const reasons = group.getByText('Renewal opens 60 days before your licence expires.');
+    await expect(reasons).toHaveCount(1);
+
+    await unblockButtonPlaywright(group.locator('unblock-button')).press();
+    const dialog = group.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const buttonBox = await button.boundingBox();
+    const dialogBox = await dialog.boundingBox();
+    const gap = (dialogBox?.y ?? 0) - ((buttonBox?.y ?? 0) + (buttonBox?.height ?? 0));
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThan(24);
+    await expect(reasons.filter({ visible: true })).toHaveCount(1);
+  });
+
+  test("restyles the action through the component's custom properties", async ({ page }) => {
+    const group = page.getByRole('group', { name: 'Blocked by something else' });
+    await group.getByRole('radio', { name: 'outline' }).check();
+    await unblockButtonPlaywright(group.locator('unblock-button')).press();
+    const action = group.getByRole('button', { name: 'Remind me when it opens' });
+    await expect(action).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(action).toHaveCSS('border-top-left-radius', '999px');
   });
 
   test('starts the form over', async ({ page }) => {

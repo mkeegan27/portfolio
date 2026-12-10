@@ -18,12 +18,21 @@
     );
     --unblock-button-unavailable-outline: 2px dashed var(--unblock-button-unavailable-border);
     --unblock-button-unavailable-outline-offset: -2px;
-    --unblock-button-panel-background: var(--color-background, Canvas);
+    --unblock-button-panel-background: var(--color-surface, Canvas);
     --unblock-button-panel-color: var(--color-text, CanvasText);
     --unblock-button-panel-border: var(--color-border, color-mix(in srgb, CanvasText 25%, Canvas));
     --unblock-button-panel-radius: var(--radius-medium, 0.75rem);
     --unblock-button-panel-padding: var(--space-3, 1rem);
-    --unblock-button-panel-offset: calc(100% + var(--unblock-button-gap));
+    --unblock-button-panel-offset: calc(
+      var(--unblock-button-gap) + var(--unblock-button-caret-size) / 2
+    );
+    --unblock-button-caret-size: calc(var(--space-2, 0.5rem) * 1.5);
+    --unblock-button-action-background: var(--color-accent, ButtonText);
+    --unblock-button-action-color: var(--color-background, ButtonFace);
+    --unblock-button-action-border: var(--unblock-button-action-background);
+    --unblock-button-action-radius: var(--radius-small, 0.25rem);
+    --unblock-button-action-padding: var(--space-3, 1rem);
+    --unblock-button-action-font-weight: 600;
 
     position: relative;
     display: inline-flex;
@@ -38,6 +47,12 @@
    * it doesn't change its size.
    */
   unblock-button > button[aria-disabled='true'] {
+    /*
+     * The dashed outline sits on top of the button's own border, so a solid border would show
+     * through its gaps. Hiding the border's color keeps its width, so nothing moves, and it has
+     * to beat the team's own border color for the same reason as the outline below.
+     */
+    border-color: transparent !important;
     background: transparent;
     color: var(--unblock-button-unavailable-color);
   }
@@ -57,9 +72,23 @@
     font-size: var(--unblock-button-status-size);
   }
 
+  /* While the panel is open it holds the reason, so the line beside the button would repeat it. */
+  unblock-button > button[aria-expanded='true'] ~ [data-part='status'] {
+    visibility: hidden;
+  }
+
+  /*
+   * Attached to the button, not to the whole element: the script measures where the button ends
+   * and where its middle is, so the caret points at it even when the reason wraps underneath.
+   */
   unblock-button > [data-part='panel'] {
     position: absolute;
-    inset-block-start: var(--unblock-button-panel-offset);
+
+    --unblock-button-panel-top: calc(
+      var(--unblock-button-anchor, 100%) + var(--unblock-button-panel-offset)
+    );
+
+    inset-block-start: var(--unblock-button-panel-top);
     inset-inline-start: 0;
     z-index: 1;
     display: grid;
@@ -78,6 +107,37 @@
     inset-inline: auto 0;
   }
 
+  unblock-button > [data-part='panel']::before {
+    position: absolute;
+
+    --unblock-button-caret-top: calc(var(--unblock-button-caret-size) / -2 - 1px);
+
+    inset-block-start: var(--unblock-button-caret-top);
+    left: calc(var(--unblock-button-caret, 1.5rem) - var(--unblock-button-caret-size) / 2);
+    inline-size: var(--unblock-button-caret-size);
+    block-size: var(--unblock-button-caret-size);
+    border-block-start: 1px solid var(--unblock-button-panel-border);
+    border-inline-start: 1px solid var(--unblock-button-panel-border);
+    background: inherit;
+    content: '';
+    rotate: 45deg;
+  }
+
+  unblock-button [data-part='action'] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding-inline: var(--unblock-button-action-padding);
+    border: 1px solid var(--unblock-button-action-border);
+    border-radius: var(--unblock-button-action-radius);
+    background: var(--unblock-button-action-background);
+    color: var(--unblock-button-action-color);
+    font: inherit;
+    font-weight: var(--unblock-button-action-font-weight);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
   unblock-button > [data-part='panel'][hidden],
   unblock-button > [data-part='status'][hidden] {
     display: none;
@@ -94,8 +154,13 @@
       color: GrayText;
     }
 
-    unblock-button > [data-part='panel'] {
+    unblock-button > [data-part='panel'],
+    unblock-button > [data-part='panel']::before {
       border-color: CanvasText;
+    }
+
+    unblock-button [data-part='action'] {
+      border-color: ButtonText;
     }
   }
 }

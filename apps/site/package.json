@@ -17,17 +17,20 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.2",
+    "@resvg/resvg-js": "2.6.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "satori": "0.64.3",
     "wrangler": "4.171.0"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
     "@mikekeegan/sr-captions": "workspace:*",
-    "@mikekeegan/unblock-button": "workspace:*",
     "@mikekeegan/tokens": "workspace:*",
+    "@mikekeegan/unblock-button": "workspace:*",
     "astro": "7.4.14",
     "react": "19.3.1",
     "react-dom": "19.3.1"

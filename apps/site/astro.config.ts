@@ -1,6 +1,7 @@
 import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 import { jsWeight } from './src/lib/js-weight';
+import { searchFiles } from './src/lib/search-files';
 
 export default defineConfig({
   site: 'https://mikekeegan.com',
@@ -13,7 +14,7 @@ export default defineConfig({
     // Inline CSS isn't cached between pages: docs/decisions/6-inline-css.md says when to revisit.
     inlineStylesheets: 'always',
   },
-  integrations: [react(), jsWeight()],
+  integrations: [react(), jsWeight(), searchFiles()],
   // Static pages can't send headers per build, so Astro hashes every inline script and style into
   // a CSP meta tag. Directives a meta tag can't carry, like frame-ancestors, are in public/_headers.
   security: {

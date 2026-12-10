@@ -184,6 +184,50 @@ test('ships its CSS inside each page, so the first frame is already styled', asy
   }
 });
 
+test('gives every indexable page a share card with an image that loads', async ({
+  page,
+  request,
+}) => {
+  for (const { path } of pages.filter(({ heading }) => heading !== 'Page not found')) {
+    await page.goto(path);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical).toBe(new URL(path, 'https://mikekeegan.com').href);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      canonical ?? '',
+    );
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    );
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    const response = await request.get(new URL(image ?? '').pathname);
+    expect(response.headers()['content-type']).toBe('image/png');
+  }
+});
+
+test('keeps the 404 page out of search and share cards', async ({ page }) => {
+  await page.goto('/no-such-page');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+});
+
+test('lists every indexable page in the sitemap, which robots.txt points to', async ({
+  request,
+}) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Sitemap: https://mikekeegan.com/sitemap.xml');
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+  expect(urls).toEqual(
+    pages
+      .filter(({ heading }) => heading !== 'Page not found')
+      .map(({ path }) => new URL(path, 'https://mikekeegan.com').href)
+      .sort(),
+  );
+});
+
 // Layout presets only apply where the label sits beside the content, which needs a wide screen.
 test.describe('layout presets', () => {
   test.beforeEach(({ page }) => {

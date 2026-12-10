@@ -3,18 +3,26 @@ import '../styles/global.css';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getBuildInfo } from '../lib/build-info';
 import { jsWeightMarker } from '../lib/js-weight';
+import { shareImagePath, shareImageSize } from '../lib/share-meta';
 import { lighthouseMarker } from '../lib/lighthouse';
 import { themeStorageKey, themes } from '../lib/themes';
 
 interface Props {
   title: string;
   description: string;
+  /** `article` for a case study; everything else is a `website`. */
+  type?: 'website' | 'article';
+  /** Keeps the page out of search, the sitemap and share cards, like the 404 page. */
+  noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, type = 'website', noindex = false } = Astro.props;
 const pageTitle = title === 'Mike Keegan' ? title : `${title} · Mike Keegan`;
 // With `build.format: 'file'`, the build sees `/work.html` and `/index.html`; the public URLs are `/work` and `/`.
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/';
+
+const canonical = new URL(path, Astro.site).href;
+const shareImage = new URL(shareImagePath(path), Astro.site).href;
 
 const build = getBuildInfo(process.env);
 const repo = 'https://github.com/mkeegan27/portfolio';
@@ -36,7 +44,23 @@ const isCurrent = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:type" content={type} />
+        <meta property="og:site_name" content="Mike Keegan" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={shareImage} />
+        <meta property="og:image:width" content={String(shareImageSize.width)} />
+        <meta property="og:image:height" content={String(shareImageSize.height)} />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Inline and blocking on purpose: the saved theme has to be set before first paint. -->
     <script is:inline define:vars={{ themeStorageKey, themes }}>
@@ -49,6 +73,7 @@ const isCurrent = (href: string) =>
         // Storage can be blocked; the default theme still works.
       }
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">

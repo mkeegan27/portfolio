@@ -136,6 +136,10 @@ test('shows the contact links on every page', async ({ page }) => {
       'href',
       'https://github.com/mkeegan27',
     );
+    await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+      'href',
+      'https://www.linkedin.com/in/michaelekeegan/',
+    );
   }
 });
 

@@ -1,6 +1,6 @@
 {
   "name": "@mikekeegan/sr-captions",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Live captions of roughly what a screen reader would say as you use a demo.",
   "license": "MIT",
   "repository": {

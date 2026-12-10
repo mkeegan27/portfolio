@@ -3,12 +3,23 @@ import CaseStudyList from '../components/CaseStudyList.astro';
 import CraftList from '../components/CraftList.astro';
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
+
+// Tells search engines who the site is about, so the name links to the same person everywhere.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Mike Keegan',
+  url: 'https://mikekeegan.com',
+  jobTitle: 'Frontend engineer',
+  sameAs: ['https://github.com/mkeegan27', 'https://www.linkedin.com/in/michaelekeegan/'],
+};
 ---
 
 <Base
   title="Mike Keegan"
   description="Mike Keegan, frontend engineer building smooth, inventive UX that makes life easier for people with complex workflows."
 >
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   <Section index={0} label="Intro" labelAs="p">
     <!-- The name is already in the header, so the heading is only for assistive technology. -->
     <h1 class="visually-hidden">Mike Keegan</h1>

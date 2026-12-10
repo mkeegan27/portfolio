@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { themeStorageKey } from '../src/lib/themes';
+import { themeStorageKey, themes } from '../src/lib/themes';
 
 // Looks and axe in every theme are in themes.test.ts.
 const pages: { path: string; heading: string; nav?: string }[] = [

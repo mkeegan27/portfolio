@@ -155,6 +155,7 @@ code {
 .placeholder,
 .meta {
   color: var(--color-text-muted);
+  text-wrap: balance;
   text-align: var(--layout-align);
   font-family: var(--font-code);
   font-size: var(--text-small);
@@ -231,10 +232,6 @@ code {
   list-style: none;
 }
 
-.project-facts {
-  margin-block: var(--space-3);
-}
-
 .screenshot {
   margin: var(--space-4) 0;
 }
@@ -280,7 +277,7 @@ code {
 
 /* Running text, as opposed to labels and lists, can be justified and hyphenated by a preset. */
 .lede,
-.prose p,
+:where(.prose) p:not(.meta),
 .entries p,
 .section-body > p:not([class]) {
   text-align: var(--layout-text-align);

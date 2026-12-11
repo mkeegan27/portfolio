@@ -48,10 +48,8 @@ const { url, code, stack, screenshot } = entry.data;
         </ul>
       )}
       {stack && (
-        <dl class="facts project-facts">
-          <dt>Built with</dt>
-          <dd>{stack.join(', ')}</dd>
-        </dl>
+        // A line, not a facts table, so it lines up with the date in every layout preset.
+        <p class="meta">Built with {stack.join(', ')}</p>
       )}
       {screenshot && (
         <figure class="screenshot">

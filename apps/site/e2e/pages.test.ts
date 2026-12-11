@@ -46,6 +46,13 @@ for (const { path, heading, nav } of pages) {
       }
     });
 
+    // Astro drops the space between a word at a line's end and an element on the next line.
+    test('keeps the space between words and inline elements', async ({ page }) => {
+      await page.goto(path);
+      const html = await page.locator('main').innerHTML();
+      expect(html.match(/[\w,.;:·]<(code|a|em|strong|time)\b/g) ?? []).toEqual([]);
+    });
+
     test('runs no animations with reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);

@@ -27,10 +27,10 @@ const shareImage = new URL(shareImagePath(path), Astro.site).href;
 const build = getBuildInfo(process.env);
 const repo = 'https://github.com/mkeegan27/portfolio';
 
+// Play joins the nav with its first game; an empty page there makes the site look unfinished.
 const nav = [
   { href: '/work', label: 'Work' },
   { href: '/craft', label: 'Craft' },
-  { href: '/play', label: 'Play' },
   { href: '/colophon', label: 'Colophon' },
 ];
 const isCurrent = (href: string) =>

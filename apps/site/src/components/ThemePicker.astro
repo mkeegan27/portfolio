@@ -16,9 +16,10 @@ const labels = {
       class="swatch"
       data-theme-preview={theme}
       data-theme-option={theme}
-      aria-label={labels[theme]}
       aria-pressed="false"
-    />
+    >
+      <span class="swatch-name">{labels[theme]}</span>
+    </button>
   ))}
 </div>
 

@@ -205,6 +205,48 @@ code {
   color: var(--color-text-muted);
 }
 
+.entry-thumbnail {
+  display: block;
+  inline-size: min(100%, 16rem);
+  margin-block-start: var(--space-2);
+}
+
+.entry-thumbnail img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
+/* A case study's way out to the thing itself, right under its title. */
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: var(--layout-align);
+  margin-block: var(--space-3);
+  padding: 0;
+  font-family: var(--font-code);
+  list-style: none;
+}
+
+.project-facts {
+  margin-block: var(--space-3);
+}
+
+.screenshot {
+  margin: var(--space-4) 0;
+}
+
+.screenshot img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+}
+
 .see-all {
   margin-block-start: var(--space-4);
   text-align: var(--layout-align);
@@ -336,6 +378,7 @@ code {
 
 /* Each swatch carries `data-theme-preview`, so its background is that theme's own. */
 .swatch {
+  position: relative;
   inline-size: 1.5rem;
   block-size: 1.5rem;
   padding: 0;
@@ -350,6 +393,34 @@ code {
   outline-offset: 2px;
 }
 
+/*
+ * A row of colored squares doesn't say what it does, so each one names its theme on hover and
+ * focus. The name is the button's text, so it's also what assistive technology reads.
+ */
+.swatch-name {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  translate: 0 calc(100% + var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  font-family: var(--font-label);
+  font-size: var(--text-small);
+  line-height: var(--leading-heading);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.swatch:hover .swatch-name,
+.swatch:focus-visible .swatch-name {
+  opacity: 1;
+}
+
 @media (forced-colors: active) {
   /* A drawn rule is an image, which forced colors may drop, so fall back to the plain border. */
   .section {
@@ -358,6 +429,10 @@ code {
 
   .swatch {
     border-color: ButtonBorder;
+  }
+
+  .swatch-name {
+    border-color: CanvasText;
   }
 
   .swatch[aria-pressed='true'] {

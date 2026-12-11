@@ -14,4 +14,11 @@ export const craftComponents: readonly CraftComponent[] = [
       'Disabled buttons are a dead end. This one always tells people what to do next, so they never feel stuck.',
     pkg: '@mikekeegan/unblock-button',
   },
+  {
+    slug: 'dialog-stack',
+    title: 'Dialog stack',
+    // TODO(Mike): summary.
+    summary: 'Mike: summary.',
+    pkg: '@mikekeegan/dialog-stack',
+  },
 ];

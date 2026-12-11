@@ -1,0 +1,453 @@
+---
+import Section from '../../components/Section.astro';
+import Base from '../../layouts/Base.astro';
+import '@mikekeegan/dialog-stack/dialog-stack.css';
+import '../../styles/demo.css';
+
+/*
+ * TODO(Mike): the lede, the section intros and the craft.ts summary are yours to write
+ * (AGENTS.md). Everything marked "Mike:" below is a placeholder.
+ */
+
+const people = [
+  { id: 'ada', name: 'Ada Park', role: 'Admin' },
+  { id: 'sam', name: 'Sam Ortiz', role: 'Editor' },
+  { id: 'lee', name: 'Lee Wu', role: 'Viewer' },
+] as const;
+const roles = ['Admin', 'Editor', 'Viewer'] as const;
+
+const openMarkup = `import { dialogStack } from '@mikekeegan/dialog-stack';
+import '@mikekeegan/dialog-stack/dialog-stack.css';
+
+// Any team, anywhere on the page. A layer is any element: a heading names it.
+const members = dialogStack().open(membersElement, { owner: 'people' });
+
+// Opened by a click inside a layer? It joins that layer's flow.
+const answer = await dialogStack().open(confirmElement).result;
+if (answer === 'pick-other') dialogStack().jumpTo(members, { focus: samButton });
+
+// Teams that know nothing about this flow
+dialogStack().open(sessionElement, { owner: 'identity', urgency: 'now' });
+dialogStack().open(surveyElement, { owner: 'growth', urgency: 'polite' });
+
+members.close(); // works while covered, and closes what its flow opened`;
+
+const reactMarkup = `import { DialogLayer } from '@mikekeegan/dialog-stack/react';
+
+<DialogLayer open={open} owner="people" onClose={() => setOpen(false)}>
+  <h2>Members</h2>
+  …
+</DialogLayer>`;
+
+const scriptMarkup = `<link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@mikekeegan/dialog-stack/src/dialog-stack.css">
+<script type="module">
+  import { dialogStack } from 'https://cdn.jsdelivr.net/npm/@mikekeegan/dialog-stack/dist/dialog-stack.js';
+</script>`;
+---
+
+<Base title="Dialog stack" description="Dialogs that stack without losing you, by Mike Keegan.">
+  <Section index={0} label="Dialog stack" labelAs="h1">
+    <p class="lede">Mike: lede.</p>
+    <p class="meta">
+      <code>@mikekeegan/dialog-stack</code> · 3 kB · no dependencies ·{' '}
+      <a href="https://github.com/mkeegan27/portfolio/tree/main/packages/craft/dialog-stack">
+        source
+      </a>
+    </p>
+  </Section>
+
+  <Section index={1} label="Four layers deep">
+    <p>Mike: intro. Try making Ada a viewer.</p>
+    <div class="demos">
+      <div class="demo" role="group" aria-labelledby="settings-demo">
+        <h3 id="settings-demo" class="demo-label">
+          Northwind workspace
+        </h3>
+        <p>Three people, one admin.</p>
+        <div>
+          <button class="stack-button" type="button" id="open-settings">
+            Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section index={2} label="Three teams, one stack">
+    <p>Mike: intro.</p>
+    <div class="demos">
+      <div class="demo" role="group" aria-labelledby="checkout-demo">
+        <h3 id="checkout-demo" class="demo-label">
+          Checkout
+        </h3>
+        <p id="address-line">R. Silva, 14 Harbour Rd, Portland, 04101</p>
+        <div>
+          <button class="stack-button" type="button" id="edit-address">
+            Edit address
+          </button>
+        </div>
+        <label class="stack-check">
+          <input type="checkbox" id="interrupt" checked />
+          While I edit, other teams ask for a survey (after 3 seconds) and warn that my session is
+          ending (after 6)
+        </label>
+        <p class="demo-result" role="status" id="checkout-result"></p>
+      </div>
+    </div>
+  </Section>
+
+  <Section index={3} label="Setup">
+    <pre><code>npm install @mikekeegan/dialog-stack</code></pre>
+    <pre><code>{openMarkup}</code></pre>
+    <pre><code>{reactMarkup}</code></pre>
+    <pre><code>{scriptMarkup}</code></pre>
+    <p>
+      <a href="/craft">All components</a>
+    </p>
+  </Section>
+
+  <!-- Each team's layers, as plain markup. The stack moves them in and out. -->
+  <section id="settings" class="layer" hidden>
+    <h2>Settings</h2>
+    <ul class="rows">
+      <li>
+        <span>
+          <b>Members</b>
+          <span class="muted">3 people</span>
+        </span>
+        <button class="stack-button" type="button" id="open-members">
+          Manage<span class="visually-hidden"> members</span>
+        </button>
+      </li>
+      <li>
+        <span>
+          <b>Billing</b>
+          <span class="muted">Pro plan, renews 2 January</span>
+        </span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="members" class="layer" hidden>
+    <h2>Members</h2>
+    <ul class="rows">
+      {people.map((person) => (
+        <li>
+          <span>
+            <b>{person.name}</b>
+            <span class="muted" id={`role-${person.id}`}>
+              {person.role}
+            </span>
+          </span>
+          <button
+            class="stack-button"
+            type="button"
+            data-person={person.id}
+            aria-describedby={`role-${person.id}`}
+          >
+            Change role<span class="visually-hidden"> for {person.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="role" class="layer" hidden aria-labelledby="role-heading">
+    <h2 id="role-heading">Role</h2>
+    <form id="role-form">
+      <fieldset>
+        <legend id="role-legend">Role</legend>
+        {roles.map((role) => (
+          <label class="stack-check">
+            <input type="radio" name="role" value={role} /> {role}
+          </label>
+        ))}
+      </fieldset>
+      <button class="stack-button" data-primary>
+        Save
+      </button>
+    </form>
+  </section>
+
+  <section id="confirm" class="layer" role="alertdialog" hidden aria-describedby="confirm-text">
+    <h2>Remove the last admin?</h2>
+    <p id="confirm-text">
+      <span data-first-name>Ada</span> is the only admin. Without one, nobody can change billing or
+      invite people.
+    </p>
+    <div class="actions">
+      <button class="stack-button" data-primary type="button" id="keep">
+        Keep admin
+      </button>
+      <button class="stack-button" type="button" id="pick-other">
+        Make someone else admin first
+      </button>
+    </div>
+  </section>
+
+  <section id="address" class="layer" hidden>
+    <h2>Shipping address</h2>
+    <form id="address-form">
+      <label class="field">
+        Name <input id="address-name" value="R. Silva" autocomplete="off" />
+      </label>
+      <label class="field">
+        Street <input id="address-street" value="14 Harbour Rd" autocomplete="off" />
+      </label>
+      <label class="field">
+        City <input id="address-city" value="Portland" autocomplete="off" />
+      </label>
+      <label class="field">
+        ZIP code <input id="address-zip" value="04101" inputmode="numeric" autocomplete="off" />
+      </label>
+      <button class="stack-button" data-primary>
+        Save address
+      </button>
+    </form>
+  </section>
+
+  <section id="survey" class="layer" hidden>
+    <h2>How was checkout?</h2>
+    <div class="actions" id="survey-answers">
+      <button class="stack-button" type="button">
+        Easy
+      </button>
+      <button class="stack-button" type="button">
+        Okay
+      </button>
+      <button class="stack-button" type="button">
+        Hard
+      </button>
+    </div>
+  </section>
+
+  <section id="session" class="layer" role="alertdialog" hidden aria-describedby="session-text">
+    <h2>Still there?</h2>
+    <p id="session-text">You'll be signed out soon to keep your account safe.</p>
+    <button class="stack-button" data-primary type="button" id="stay">
+      Stay signed in
+    </button>
+  </section>
+</Base>
+
+<style>
+  .layer h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-large);
+  }
+
+  .rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rows li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .rows li:last-child {
+    border: 0;
+  }
+
+  .rows li > span {
+    display: grid;
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+  }
+
+  .stack-button {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .stack-button[data-primary] {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-background);
+    font-weight: 600;
+  }
+
+  .stack-button:focus-visible,
+  .layer input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .stack-check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+
+  .layer form,
+  .layer fieldset {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .layer legend {
+    margin-block-end: var(--space-1);
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .layer .field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .layer input:not([type]) {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .layer p {
+    margin: 0 0 var(--space-3);
+  }
+</style>
+
+<script>
+  import { dialogStack, type Layer } from '@mikekeegan/dialog-stack';
+
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => {
+    const element = document.getElementById(id);
+    if (!element) throw new Error(`No #${id}`);
+    return element as T;
+  };
+  const stack = dialogStack();
+  const status = $('checkout-result');
+
+  // Platform, people and permissions teams: settings.
+  const roles = new Map<string, string>();
+  for (const label of document.querySelectorAll<HTMLElement>(
+    '[id^="role-"]:not(#role-form, #role-legend, #role-heading)',
+  )) {
+    roles.set(label.id.slice('role-'.length), label.textContent.trim());
+  }
+  let members: Layer | null = null;
+  let role: Layer | null = null;
+  let person = '';
+
+  $('open-settings').addEventListener('click', () => {
+    stack.open($('settings'), { owner: 'platform' });
+  });
+  $('open-members').addEventListener('click', () => {
+    members = stack.open($('members'), { owner: 'people' });
+  });
+  $('members').addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLElement>('[data-person]');
+    if (!button) return;
+    person = button.dataset.person ?? '';
+    const name = button.closest('li')?.querySelector('b')?.textContent ?? '';
+    const first = name.split(' ')[0] ?? name;
+    $('role-heading').textContent = `${name}'s role`;
+    $('role-legend').textContent = `Choose a role for ${first}`;
+    let checked: HTMLInputElement | null = null;
+    for (const option of document.querySelectorAll<HTMLInputElement>('#role-form [name="role"]')) {
+      option.checked = option.value === roles.get(person);
+      if (option.checked) checked = option;
+    }
+    role = stack.open($('role'), { owner: 'people', name: `${first}'s role`, focus: checked });
+  });
+
+  $('role-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const chosen = new FormData(event.target as HTMLFormElement).get('role');
+    if (typeof chosen !== 'string') return;
+    const admins = [...roles.values()].filter((value) => value === 'Admin').length;
+    if (roles.get(person) === 'Admin' && chosen !== 'Admin' && admins === 1) {
+      for (const slot of document.querySelectorAll('[data-first-name]')) {
+        slot.textContent = $('role-heading').textContent.split(' ')[0] ?? '';
+      }
+      void stack
+        .open($('confirm'), { owner: 'permissions', focus: $('keep') })
+        .result.then((answer) => {
+          if (answer !== 'pick-other' || !members) return;
+          const other = [...roles].find(([, value]) => value !== 'Admin')?.[0] ?? '';
+          stack.jumpTo(members, {
+            focus: document.querySelector<HTMLElement>(`[data-person="${other}"]`),
+          });
+        });
+      return;
+    }
+    roles.set(person, chosen);
+    $(`role-${person}`).textContent = chosen;
+    role?.close();
+  });
+  $('keep').addEventListener('click', () => {
+    stack.close($('confirm'), 'keep');
+  });
+  $('pick-other').addEventListener('click', () => {
+    stack.close($('confirm'), 'pick-other');
+  });
+
+  // Checkout, growth and identity teams.
+  let timers: number[] = [];
+  $('edit-address').addEventListener('click', () => {
+    status.textContent = '';
+    const address = stack.open($('address'), { owner: 'checkout' });
+    if ($<HTMLInputElement>('interrupt').checked) {
+      timers = [
+        window.setTimeout(() => {
+          stack.open($('survey'), { owner: 'growth', urgency: 'polite' });
+        }, 3000),
+        window.setTimeout(() => {
+          stack.open($('session'), { owner: 'identity', urgency: 'now', focus: $('stay') });
+        }, 6000),
+      ];
+    }
+    void address.result.then((value) => {
+      if (value !== 'saved') timers.forEach((timer) => clearTimeout(timer));
+    });
+  });
+  $('address-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = (id: string) => $<HTMLInputElement>(id).value.trim();
+    $('address-line').textContent = ['name', 'street', 'city', 'zip']
+      .map((field) => value(`address-${field}`))
+      .join(', ');
+    stack.close($('address'), 'saved');
+    status.textContent = 'Address saved.';
+  });
+  $('survey-answers').addEventListener('click', (event) => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    stack.close($('survey'), event.target.textContent);
+    status.textContent = 'Thanks for the feedback.';
+  });
+  $('stay').addEventListener('click', () => {
+    stack.close($('session'), 'stay');
+  });
+</script>

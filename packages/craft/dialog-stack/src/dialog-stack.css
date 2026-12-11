@@ -1,0 +1,228 @@
+/*
+ * Component tokens are the override points. They default to the shared semantic tokens, so the
+ * stack follows whatever theme the page uses, and fall back to system colors on a page without
+ * @mikekeegan/tokens.
+ */
+@layer mikekeegan {
+  dialog-stack {
+    --dialog-stack-top: max(7.5rem, 17vh);
+    --dialog-stack-width: 34rem;
+    --dialog-stack-step: 2.5rem;
+    --dialog-stack-scale-step: 0.05;
+    --dialog-stack-background: var(--color-surface, Canvas);
+    --dialog-stack-color: var(--color-text, CanvasText);
+    --dialog-stack-muted: var(--color-text-muted, color-mix(in srgb, CanvasText 70%, Canvas));
+    --dialog-stack-accent: var(--color-accent, LinkText);
+    --dialog-stack-focus: var(--color-focus, Highlight);
+    --dialog-stack-border: var(--color-border, color-mix(in srgb, CanvasText 25%, Canvas));
+    --dialog-stack-dim: var(--color-background, Canvas);
+    --dialog-stack-backdrop: color-mix(in srgb, CanvasText 35%, transparent);
+    --dialog-stack-shadow: 0 1.25rem 2.5rem -0.75rem color-mix(in srgb, CanvasText 30%, transparent);
+    --dialog-stack-radius: var(--radius-medium, 0.75rem);
+    --dialog-stack-padding: var(--space-3, 1rem);
+    --dialog-stack-gap: var(--space-2, 0.5rem);
+    --dialog-stack-duration: var(--duration-medium, 0.3s);
+    --dialog-stack-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dialog-stack-stagger: 50ms;
+
+    /* Derived; override the tokens above instead. */
+    --dialog-stack-inset: var(--dialog-stack-top) 0 auto;
+    --dialog-stack-bleed: calc(var(--dialog-stack-padding) * -1);
+    --dialog-stack-layer-padding: 0 var(--dialog-stack-padding) var(--dialog-stack-padding);
+    --dialog-stack-bar-padding: var(--dialog-stack-gap) var(--dialog-stack-padding);
+    --dialog-stack-motion:
+      transform var(--dialog-stack-duration) var(--dialog-stack-easing),
+      opacity var(--dialog-stack-duration) ease;
+    --dialog-stack-fade: opacity var(--dialog-stack-duration) ease;
+    --dialog-stack-fade-in: dialog-stack-fade-in var(--dialog-stack-duration) ease;
+  }
+
+  /* The page underneath doesn't scroll, and the padding stands in for its scrollbar. */
+  html[data-dialog-stack] {
+    overflow: hidden;
+    padding-inline-end: var(--dialog-stack-scrollbar, 0);
+  }
+
+  /* One modal holds every layer, so the dimming never jumps from one dialog to the next. */
+  dialog-stack > [data-part='host'] {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--dialog-stack-color);
+    overflow: clip;
+  }
+
+  dialog-stack > [data-part='host']::backdrop {
+    background: var(--dialog-stack-backdrop);
+    transition: var(--dialog-stack-fade);
+    animation: var(--dialog-stack-fade-in);
+  }
+
+  dialog-stack > [data-part='host'][data-state='leaving']::backdrop {
+    opacity: 0;
+  }
+
+  dialog-stack [data-part='deck'] {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  /*
+   * Each layer recedes by its depth: up a step and a little smaller, so earlier layers stay
+   * readable above the top one, like cards in a file.
+   */
+  dialog-stack [data-stack-layer] {
+    --dialog-stack-delay: calc(var(--dialog-stack-leaving, 0) * var(--dialog-stack-stagger));
+
+    position: absolute;
+    inset: var(--dialog-stack-inset);
+    box-sizing: border-box;
+    inline-size: min(var(--dialog-stack-width), 100% - 2 * var(--dialog-stack-padding));
+    max-block-size: calc(100dvh - var(--dialog-stack-top) - var(--dialog-stack-padding));
+    margin-inline: auto;
+    padding: var(--dialog-stack-layer-padding);
+    overflow: auto;
+    border: 1px solid var(--dialog-stack-border);
+    border-radius: var(--dialog-stack-radius);
+    background: var(--dialog-stack-background);
+    color: var(--dialog-stack-color);
+    box-shadow: var(--dialog-stack-shadow);
+    transform-origin: 50% 0;
+    transform: translateY(calc(var(--dialog-stack-depth, 0) * -1 * var(--dialog-stack-step)))
+      scale(calc(1 - var(--dialog-stack-depth, 0) * var(--dialog-stack-scale-step)));
+    transition: var(--dialog-stack-motion);
+    transition-delay: var(--dialog-stack-delay);
+  }
+
+  /* Deeper layers fade toward the page color. */
+  dialog-stack [data-stack-layer]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--dialog-stack-dim);
+    opacity: calc(min(var(--dialog-stack-depth, 0), 4) * 0.14);
+    pointer-events: none;
+    transition: var(--dialog-stack-fade);
+  }
+
+  dialog-stack [data-stack-layer]:not([data-depth='0']) {
+    cursor: pointer;
+  }
+
+  dialog-stack [data-stack-layer][data-state='entering'] {
+    opacity: 0;
+    transform: translateY(1.75rem) scale(0.98);
+  }
+
+  dialog-stack [data-stack-layer][data-state='leaving'] {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+
+  dialog-stack [data-part='bar'] {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--dialog-stack-gap);
+    margin-inline: var(--dialog-stack-bleed);
+    padding: var(--dialog-stack-bar-padding);
+    background: var(--dialog-stack-background);
+  }
+
+  dialog-stack [data-part='bar'] > nav {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  dialog-stack [data-part='bar'] ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  dialog-stack [data-part='bar'] li + li::before {
+    content: '/';
+    padding-inline: var(--dialog-stack-gap);
+    color: var(--dialog-stack-muted);
+  }
+
+  dialog-stack [data-part='bar'] [data-jump] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--dialog-stack-accent);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  dialog-stack [data-part='bar'] [aria-current],
+  dialog-stack [data-part='waiting'],
+  dialog-stack [data-part='name'] {
+    color: var(--dialog-stack-muted);
+  }
+
+  dialog-stack [data-part='waiting'] {
+    margin: 0;
+  }
+
+  dialog-stack [data-part='close'] {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 1px solid var(--dialog-stack-border);
+    border-radius: var(--dialog-stack-radius);
+    background: transparent;
+    color: var(--dialog-stack-color);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  dialog-stack [data-part='bar'] button:focus-visible {
+    outline: 2px solid var(--dialog-stack-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog-stack {
+      --dialog-stack-motion: none;
+      --dialog-stack-fade: none;
+      --dialog-stack-fade-in: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    dialog-stack [data-stack-layer] {
+      border: 2px solid CanvasText;
+    }
+
+    dialog-stack [data-stack-layer]::after {
+      display: none;
+    }
+
+    dialog-stack [data-part='bar'] [data-jump] {
+      color: LinkText;
+    }
+  }
+}
+
+@keyframes dialog-stack-fade-in {
+  from {
+    opacity: 0;
+  }
+}

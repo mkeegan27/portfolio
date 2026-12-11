@@ -1,0 +1,135 @@
+import { dialogStackPlaywright } from '@mikekeegan/dialog-stack';
+import { expect, test, type Page } from '@playwright/test';
+
+const stackOf = (page: Page) => dialogStackPlaywright(page.locator('dialog-stack'));
+const layer = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
+
+async function toRole(page: Page, person: string) {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await layer(page, 'Settings').getByRole('button', { name: 'Manage members' }).click();
+  await layer(page, 'Members')
+    .getByRole('button', { name: `Change role for ${person}` })
+    .click();
+}
+
+test.describe('dialog stack page', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/craft/dialog-stack');
+  });
+
+  test('opens layers on top of each other with a trail back', async ({ page }) => {
+    const stack = stackOf(page);
+    await toRole(page, 'Ada Park');
+    expect(await stack.layers()).toEqual(['Settings', 'Members', "Ada's role"]);
+    expect(await stack.trail()).toEqual(['Settings', 'Members', "Ada's role"]);
+    await expect(page.getByRole('radio', { name: 'Admin' })).toBeFocused();
+
+    await stack.jumpTo('Settings');
+    await expect.poll(() => stack.layers()).toEqual(['Settings']);
+    await expect(page.getByRole('button', { name: 'Manage members' })).toBeFocused();
+  });
+
+  test('Escape closes one layer at a time, then returns to the page', async ({ page }) => {
+    const stack = stackOf(page);
+    await toRole(page, 'Sam Ortiz');
+    await stack.escape();
+    await expect.poll(() => stack.layers()).toEqual(['Settings', 'Members']);
+    await expect(page.getByRole('button', { name: 'Change role for Sam Ortiz' })).toBeFocused();
+    await stack.escape();
+    await stack.escape();
+    await expect.poll(() => stack.layers()).toEqual([]);
+    // By id: the closing layers' trails still name Settings until they finish leaving.
+    await expect(page.locator('#open-settings')).toBeFocused();
+    await expect(page.locator('html')).not.toHaveAttribute('data-dialog-stack');
+  });
+
+  test('the last-admin warning sends you back to Members, on Sam', async ({ page }) => {
+    const stack = stackOf(page);
+    await toRole(page, 'Ada Park');
+    await page.getByRole('radio', { name: 'Viewer' }).check();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('alertdialog', { name: 'Remove the last admin?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Keep admin' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Make someone else admin first' }).click();
+    await expect.poll(() => stack.layers()).toEqual(['Settings', 'Members']);
+    await expect(page.getByRole('button', { name: 'Change role for Sam Ortiz' })).toBeFocused();
+  });
+
+  test('covered layers and the page are out of reach', async ({ page }) => {
+    await toRole(page, 'Lee Wu');
+    // Tab cycles through the top layer, and past its end to the browser's own controls (where
+    // focus reads as the body), never into a covered layer or the page.
+    for (let index = 0; index < 8; index++) {
+      await page.keyboard.press('Tab');
+      const where = await page.evaluate(() =>
+        document.activeElement === document.body
+          ? 'browser'
+          : document.activeElement?.closest('[data-stack-layer][data-depth="0"]')
+            ? 'top layer'
+            : 'elsewhere',
+      );
+      expect(where).not.toBe('elsewhere');
+    }
+  });
+
+  test('clicking a receding layer jumps to it, and empty space closes the top', async ({
+    page,
+  }) => {
+    const stack = stackOf(page);
+    await toRole(page, 'Lee Wu');
+    await expect.poll(() => stack.layers()).toHaveLength(3);
+    // Wait for the layers to settle into place before aiming at one.
+    await page.waitForTimeout(500);
+    const settings = await layer(page, 'Settings').boundingBox();
+    if (!settings) throw new Error('Settings is not on screen');
+    await page.mouse.click(settings.x + settings.width / 2, settings.y + 8);
+    await expect.poll(() => stack.layers()).toEqual(['Settings']);
+
+    await page.mouse.click(8, 8);
+    await expect.poll(() => stack.layers()).toEqual([]);
+  });
+
+  test("other teams' layers: urgent on top, polite at the back", async ({ page }) => {
+    await page.clock.install();
+    const stack = stackOf(page);
+    await page.getByRole('button', { name: 'Edit address' }).click();
+    const street = page.getByRole('textbox', { name: 'Street' });
+    await street.click();
+    await street.press('End');
+    await street.pressSequentially(' Apt 2');
+
+    await page.clock.runFor(3100);
+    expect(await stack.layers()).toEqual(['How was checkout?', 'Shipping address']);
+    expect(await stack.waiting()).toEqual(['How was checkout?']);
+    await expect(street).toBeFocused();
+
+    await page.clock.runFor(3000);
+    expect(await stack.layers()).toEqual(['How was checkout?', 'Shipping address', 'Still there?']);
+    await expect(page.getByRole('button', { name: 'Stay signed in' })).toBeFocused();
+
+    await page.getByRole('button', { name: 'Stay signed in' }).click();
+    await expect(street).toBeFocused();
+    await expect(street).toHaveValue('14 Harbour Rd Apt 2');
+
+    await page.getByRole('button', { name: 'Save address' }).click();
+    await expect.poll(() => stack.layers()).toEqual(['How was checkout?']);
+    await expect(page.getByRole('button', { name: 'Easy' })).toBeFocused();
+    await expect(page.getByRole('status')).toHaveText('Address saved.');
+  });
+
+  test('layers sit still when one closes', async ({ page }) => {
+    await toRole(page, 'Sam Ortiz');
+    await page.waitForTimeout(500);
+    const before = await layer(page, 'Settings').boundingBox();
+    await stackOf(page).escape();
+    await stackOf(page).escape();
+    await page.waitForTimeout(600);
+    const top = await layer(page, 'Settings').boundingBox();
+    // Settings moved from two layers back to the front, and nothing scrolled.
+    expect(top?.y).toBeGreaterThan(before?.y ?? 0);
+    expect(
+      await page.evaluate(() => document.querySelector('dialog-stack dialog')?.scrollTop),
+    ).toBe(0);
+  });
+});

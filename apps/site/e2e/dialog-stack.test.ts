@@ -58,18 +58,19 @@ test.describe('dialog stack page', () => {
 
   test('covered layers and the page are out of reach', async ({ page }) => {
     await toRole(page, 'Lee Wu');
-    // Tab cycles through the top layer, and past its end to the browser's own controls (where
-    // focus reads as the body), never into a covered layer or the page.
+    // Tab cycles through the top layer and past its end to the browser's own controls (where
+    // focus reads as the body). Firefox and WebKit also stop on the modal host itself on the way
+    // round. Focus never reaches a covered layer or the page.
     for (let index = 0; index < 8; index++) {
       await page.keyboard.press('Tab');
-      const where = await page.evaluate(() =>
-        document.activeElement === document.body
-          ? 'browser'
-          : document.activeElement?.closest('[data-stack-layer][data-depth="0"]')
-            ? 'top layer'
-            : 'elsewhere',
-      );
-      expect(where).not.toBe('elsewhere');
+      const where = await page.evaluate(() => {
+        const active = document.activeElement;
+        if (!active || active === document.body) return 'browser';
+        if (active.closest('[data-stack-layer][data-depth="0"]')) return 'top layer';
+        if (!active.closest('[data-stack-layer]') && active.closest('dialog-stack')) return 'host';
+        return `elsewhere: ${active.outerHTML.slice(0, 120)}`;
+      });
+      expect(where).toMatch(/^(browser|top layer|host)$/);
     }
   });
 

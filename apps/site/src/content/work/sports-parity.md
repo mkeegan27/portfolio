@@ -37,6 +37,8 @@ Pixi loads after the page, and reduced motion is respected live, not just on loa
 
 Finding a circle through every team is NP-hard in general, but with 32 teams and strong pruning, it takes milliseconds. Working out the soonest the circle could close is harder. Across every week of every NFL season since 1999, that search has a median of 12 ms, but some weeks take seconds. It runs in a Web Worker, so the ring stays smooth while it works, and making it faster is on the list before next season.
 
+In the future, I'll move the search to the server to precompute the circle for the initial load. Right now it's a little too expensive for Cloudflare's free plan, so I just run it in a Web Worker, but it's definitely something that doesn't need to be computed per-person.
+
 ## Live scores on a free plan
 
 A Cloudflare Worker checks ESPN's public scoreboard every five minutes during games and keeps the result in Workers KV. The free plan allows about 10 ms of CPU per run, so it validates only the games that changed, not the whole season. Open pages poll a small file and refetch the season only when something changes.

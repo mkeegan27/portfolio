@@ -1,8 +1,18 @@
 ---
+import { getCollection } from 'astro:content';
 import CaseStudyList from '../components/CaseStudyList.astro';
 import CraftList from '../components/CraftList.astro';
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
+import { listCaseStudies } from '../lib/case-studies';
+import { craftComponents } from '../lib/craft';
+
+// A "see all" link to a list holding only what's already here is a dead end, so each one waits
+// for a second entry.
+const projectCount = listCaseStudies(await getCollection('work'), {
+  includeDrafts: import.meta.env.DEV,
+}).length;
+const componentCount = craftComponents.length;
 
 // Tells search engines who the site is about, so the name links to the same person everywhere.
 const person = {
@@ -31,14 +41,18 @@ const person = {
   </Section>
   <Section index={1} label="Work">
     <CaseStudyList />
-    <p class="see-all">
-      <a href="/work">All projects</a>
-    </p>
+    {projectCount > 1 && (
+      <p class="see-all">
+        <a href="/work">All projects</a>
+      </p>
+    )}
   </Section>
   <Section index={2} label="Craft">
     <CraftList />
-    <p class="see-all">
-      <a href="/craft">All components</a>
-    </p>
+    {componentCount > 1 && (
+      <p class="see-all">
+        <a href="/craft">All components</a>
+      </p>
+    )}
   </Section>
 </Base>

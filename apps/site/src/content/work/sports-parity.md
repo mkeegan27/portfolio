@@ -3,6 +3,12 @@ title: 'Sports parity'
 summary: 'Finds a chain of wins linking every team in a league, updated live from real scores.'
 published: 2026-12-08
 url: 'https://parity.mikekeegan.com'
+code: 'https://github.com/mkeegan27/sports-parity'
+stack: ['React', 'Pixi.js (WebGL)', 'Web Workers', 'Cloudflare Workers and KV']
+screenshot:
+  src: './images/sports-parity.png'
+  alt: 'The 2026 NFL circle of parity: all 32 teams in a ring, each pointing to a team it beat, closed in week 10.'
+thumbnail: './images/sports-parity-ring.png'
 ---
 
 A circle of parity, or circle of suck, is a loop through every team in a league where each team beat the next one. In graph terms, it's a Hamiltonian cycle in the directed graph of wins. The app shows how close this NFL season is to closing the circle, which upcoming games could close it, and lets you play out scenarios to see how it could form.
@@ -30,6 +36,8 @@ Pixi loads after the page, and reduced motion is respected live, not just on loa
 ## The search
 
 Finding a circle through every team is NP-hard in general, but with 32 teams and strong pruning, it takes milliseconds. Working out the soonest the circle could close is harder. Across every week of every NFL season since 1999, that search has a median of 12 ms, but some weeks take seconds. It runs in a Web Worker, so the ring stays smooth while it works, and making it faster is on the list before next season.
+
+In the future, I'll move the search to the server to precompute the circle for the initial load. Right now it's a little too expensive for Cloudflare's free plan, so I just run it in a Web Worker, but it's definitely something that doesn't need to be computed per-person.
 
 ## Live scores on a free plan
 

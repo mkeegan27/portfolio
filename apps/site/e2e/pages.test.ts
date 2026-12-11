@@ -9,7 +9,8 @@ const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/work/sports-parity', heading: 'Sports parity', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
-  { path: '/play', heading: 'Play', nav: 'Play' },
+  // Play stays out of the nav until it has a game.
+  { path: '/play', heading: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
   // Any unknown URL serves the 404 page, which has no nav link of its own.
   { path: '/no-such-page', heading: 'Page not found' },
@@ -43,6 +44,13 @@ for (const { path, heading, nav } of pages) {
           'page',
         );
       }
+    });
+
+    // Astro drops the space between a word at a line's end and an element on the next line.
+    test('keeps the space between words and inline elements', async ({ page }) => {
+      await page.goto(path);
+      const html = await page.locator('main').innerHTML();
+      expect(html.match(/[\w,.;:·]<(code|a|em|strong|time)\b/g) ?? []).toEqual([]);
     });
 
     test('runs no animations with reduced motion', async ({ page }) => {
@@ -136,13 +144,36 @@ test('links the colophon to the commit it was built from', async ({ page }) => {
 
 test('links a written case study to its page, and the page to the project', async ({ page }) => {
   await page.goto('/work');
-  await page.getByRole('link', { name: 'Sports parity' }).click();
-  await expect(page).toHaveURL(/\/work\/sports-parity$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sports parity' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'parity.mikekeegan.com' })).toHaveAttribute(
     'href',
     'https://parity.mikekeegan.com',
   );
+  await page.getByRole('link', { name: 'Sports parity' }).click();
+  await expect(page).toHaveURL(/\/work\/sports-parity$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sports parity' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute(
+    'href',
+    'https://parity.mikekeegan.com',
+  );
+  await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/mkeegan27/sports-parity',
+  );
+});
+
+test('shows what a case study looks like before the reader opens the project', async ({ page }) => {
+  await page.goto('/work/sports-parity');
+  const screenshot = page.getByRole('img', { name: /circle of parity/i });
+  await expect(screenshot).toBeVisible();
+  expect(await screenshot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('offers no "see all" link while a list has only what the home page shows', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'All components' })).toHaveCount(0);
 });
 
 test('lists Work and Craft the same way on the home page', async ({ page }) => {
@@ -254,6 +285,20 @@ test.describe('layout presets', () => {
     expect(label.x + label.width).toBeLessThan(body.x);
     expect(label.height).toBeGreaterThan(label.width);
   });
+});
+
+test('names a theme swatch when it is hovered or focused', async ({ page }) => {
+  await page.goto('/');
+  const paper = page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Paper' });
+  const name = paper.getByText('Paper');
+  // The name is the button's text either way; only its opacity changes.
+  await expect(name).toHaveCSS('opacity', '0');
+  await paper.hover();
+  await expect(name).toHaveCSS('opacity', '1');
+  await page.mouse.move(0, 0);
+  await expect(name).toHaveCSS('opacity', '0');
+  await paper.focus();
+  await expect(name).toHaveCSS('opacity', '1');
 });
 
 test('keeps the theme swatches in place whichever theme is on', async ({ page }) => {

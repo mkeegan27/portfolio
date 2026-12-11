@@ -6,18 +6,19 @@ import EntryList, { type Entry } from './EntryList.astro';
 const entries = listCaseStudies(await getCollection('work'), {
   includeDrafts: import.meta.env.DEV,
 }).map((entry): Entry => {
-  const { title, summary, published, url } = entry.data;
+  const { title, summary, published, url, thumbnail } = entry.data;
   return {
     title,
     href: workHref(entry),
     meta: [
-      ...(url ? [{ text: new URL(url).host }] : []),
+      ...(url ? [{ text: new URL(url).host, href: url }] : []),
       {
         text: String(published.getUTCFullYear()),
         datetime: published.toISOString().slice(0, 10),
       },
     ],
     summary,
+    thumbnail,
   };
 });
 ---

@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
+    "@mikekeegan/dialog-stack": "workspace:*",
     "@mikekeegan/sr-captions": "workspace:*",
     "@mikekeegan/tokens": "workspace:*",
     "@mikekeegan/unblock-button": "workspace:*",

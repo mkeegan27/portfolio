@@ -14,4 +14,11 @@ export const craftComponents: readonly CraftComponent[] = [
       'Disabled buttons are a dead end. This one always tells people what to do next, so they never feel stuck.',
     pkg: '@mikekeegan/unblock-button',
   },
+  {
+    slug: 'dialog-stack',
+    title: 'Dialog stack',
+    summary:
+      "Dialogs shouldn't be stacked without some careful considerations. This component attempts to make those considerations to simplify dialog implementation.",
+    pkg: '@mikekeegan/dialog-stack',
+  },
 ];

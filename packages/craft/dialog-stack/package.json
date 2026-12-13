@@ -1,0 +1,71 @@
+{
+  "name": "@mikekeegan/dialog-stack",
+  "version": "0.0.0",
+  "description": "Dialogs that open on top of each other: earlier layers stay visible, a trail jumps back, and any team can add one.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkeegan27/portfolio.git",
+    "directory": "packages/craft/dialog-stack"
+  },
+  "homepage": "https://mikekeegan.com/craft/dialog-stack",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./react": {
+      "types": "./src/react.ts",
+      "default": "./src/react.ts"
+    },
+    "./dialog-stack.css": "./src/dialog-stack.css",
+    "./dialog-stack.js": "./dist/dialog-stack.js"
+  },
+  "files": [
+    "dist",
+    "src/dialog-stack.css",
+    "WHY.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./react": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "./dialog-stack.css": "./src/dialog-stack.css",
+      "./dialog-stack.js": "./dist/dialog-stack.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && pnpm build:js && pnpm build:cdn && pnpm build:types",
+    "build:js": "esbuild src/index.ts src/react.ts --bundle --splitting --format=esm --target=es2022 --packages=external --outdir=dist",
+    "build:cdn": "esbuild src/script.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/dialog-stack.js",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mikekeegan/test-adapter": "workspace:*",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "esbuild": "0.28.2"
+  }
+}

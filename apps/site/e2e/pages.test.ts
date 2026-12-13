@@ -9,6 +9,7 @@ const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/work/sports-parity', heading: 'Sports parity', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
+  { path: '/craft/dialog-stack', heading: 'Dialog stack', nav: 'Craft' },
   // Play stays out of the nav until it has a game.
   { path: '/play', heading: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
@@ -168,12 +169,10 @@ test('shows what a case study looks like before the reader opens the project', a
   expect(await screenshot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('offers no "see all" link while a list has only what the home page shows', async ({
-  page,
-}) => {
+test('offers a "see all" link only once a list has a second entry', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'All components' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'All components' })).toHaveCount(1);
 });
 
 test('lists Work and Craft the same way on the home page', async ({ page }) => {

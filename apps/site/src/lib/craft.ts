@@ -17,8 +17,8 @@ export const craftComponents: readonly CraftComponent[] = [
   {
     slug: 'dialog-stack',
     title: 'Dialog stack',
-    // TODO(Mike): summary.
-    summary: 'Mike: summary.',
+    summary:
+      "Dialogs shouldn't be stacked without some careful considerations. This component attempts to make those considerations to simplify dialog implementation.",
     pkg: '@mikekeegan/dialog-stack',
   },
 ];

@@ -4,11 +4,6 @@ import Base from '../../layouts/Base.astro';
 import '@mikekeegan/dialog-stack/dialog-stack.css';
 import '../../styles/demo.css';
 
-/*
- * TODO(Mike): the lede, the section intros and the craft.ts summary are yours to write
- * (AGENTS.md). Everything marked "Mike:" below is a placeholder.
- */
-
 const people = [
   { id: 'ada', name: 'Ada Park', role: 'Admin' },
   { id: 'sam', name: 'Sam Ortiz', role: 'Editor' },
@@ -54,7 +49,10 @@ const scriptMarkup = `<link rel="stylesheet"
 
 <Base title="Dialog stack" description="Dialogs that stack without losing you, by Mike Keegan.">
   <Section index={0} label="Dialog stack" labelAs="h1">
-    <p class="lede">Mike: lede.</p>
+    <p class="lede">
+      Dialogs shouldn't be stacked without some careful considerations. This component attempts to
+      make those considerations to simplify dialog implementation.
+    </p>
     <p class="meta">
       <code>@mikekeegan/dialog-stack</code> · 3.4 kB · no dependencies ·{' '}
       <a href="https://github.com/mkeegan27/portfolio/tree/main/packages/craft/dialog-stack">
@@ -64,7 +62,7 @@ const scriptMarkup = `<link rel="stylesheet"
   </Section>
 
   <Section index={1} label="Four layers deep">
-    <p>Mike: intro. Try making Ada a viewer.</p>
+    <p>Try making Ada a viewer to get as many dialogs deep in the flow as possible.</p>
     <div class="demos">
       <div class="demo" role="group" aria-labelledby="settings-demo">
         <h3 id="settings-demo" class="demo-label">
@@ -81,7 +79,9 @@ const scriptMarkup = `<link rel="stylesheet"
   </Section>
 
   <Section index={2} label="Three teams, one stack">
-    <p>Mike: intro.</p>
+    <p>
+      This demo shows off the way that dialogs can work together, even when added by multiple teams.
+    </p>
     <div class="demos">
       <div class="demo" role="group" aria-labelledby="checkout-demo">
         <h3 id="checkout-demo" class="demo-label">

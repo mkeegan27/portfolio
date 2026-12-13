@@ -263,3 +263,107 @@ describe('teams that know nothing about each other', () => {
     expect(await ui.layers()).toEqual(['Survey', 'Settings']);
   });
 });
+
+describe('what people do by accident', () => {
+  test("a double-click's second click doesn't close what the first one opened", async () => {
+    await press('open-settings');
+    const host = stack.querySelector('dialog');
+    host?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    host?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    await settle();
+    expect(await ui.layers()).toEqual(['Settings']);
+  });
+
+  test("a double-click's second click doesn't reach the layer that opened under it", async () => {
+    await press('open-settings');
+    await press('open-members');
+    let clicked = false;
+    $('role-ada').addEventListener('click', () => (clicked = true));
+    $('role-ada').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    expect(clicked).toBe(false);
+    expect(await ui.layers()).toEqual(['Settings', 'Members']);
+  });
+
+  test('a layer can keep a person from closing it, say over unsaved changes', async () => {
+    let dirty = true;
+    stack.open($('address'), { owner: 'checkout', canClose: () => !dirty });
+    await ui.escape();
+    await ui.close();
+    await settle();
+    expect(await ui.layers()).toEqual(['Shipping address']);
+    dirty = false;
+    await ui.escape();
+    await settle();
+    expect(await ui.layers()).toEqual([]);
+  });
+
+  test('jumping back past a guarded layer asks it too; code can still close it', async () => {
+    await press('open-settings');
+    const role = stack.open($('role'), {
+      owner: 'people',
+      parent: layers.settings ?? null,
+      canClose: () => false,
+    });
+    await ui.jumpTo('Settings');
+    await settle();
+    expect(await ui.layers()).toEqual(['Settings', "Ada's role"]);
+    role.close();
+    await settle();
+    expect(await ui.layers()).toEqual(['Settings']);
+  });
+});
+
+describe('flows across an await', () => {
+  test('a layer opened after an await joins the flow it names', async () => {
+    await press('open-settings');
+    await settle();
+    const members = stack.open($('members'), { owner: 'people', parent: $('open-members') });
+    expect(await ui.trail()).toEqual(['Settings', 'Members']);
+    layers.settings?.close();
+    await settle();
+    expect(members.open).toBe(false);
+  });
+
+  test('without one, it stands on its own', async () => {
+    await press('open-settings');
+    await settle();
+    stack.open($('members'), { owner: 'people' });
+    layers.settings?.close();
+    await settle();
+    expect(await ui.layers()).toEqual(['Members']);
+  });
+});
+
+describe('screen readers', () => {
+  test('the stack has a name, and a waiting layer is announced', async () => {
+    await press('open-settings');
+    const host = stack.querySelector('dialog');
+    expect(host?.getAttribute('aria-label')).toBe('Dialogs');
+    survey();
+    const status = stack.querySelector('[role="status"]');
+    expect(status?.textContent).toBe('1 waiting: Survey');
+    await ui.escape();
+    await settle();
+    expect(status?.textContent).toBe('');
+  });
+});
+
+describe('reopening', () => {
+  test('a layer reopened while it is still leaving stays open', async () => {
+    await press('open-settings');
+    await press('open-members');
+    // Members takes a while to animate out.
+    let finish: () => void = () => undefined;
+    const finished = new Promise<void>((done) => {
+      finish = done;
+    });
+    $('members').getAnimations = () => [{ finished } as unknown as Animation];
+    await ui.escape();
+    await press('open-members');
+    finish();
+    await settle();
+    expect(await ui.layers()).toEqual(['Settings', 'Members']);
+    expect($('members').hidden).toBe(false);
+    expect($('members').querySelectorAll('[data-part="bar"]')).toHaveLength(1);
+  });
+});

@@ -14,6 +14,18 @@ export interface OpenOptions {
   name?: string | undefined;
   /** Where focus goes when it opens. Defaults to `[autofocus]`, then the first control. */
   focus?: HTMLElement | null | undefined;
+  /**
+   * The layer whose flow this one joins: a layer, or an element inside one. Defaults to the
+   * layer a person just clicked or typed in, which is gone after an `await`, so pass it then.
+   * `null` stands it on its own.
+   */
+  parent?: Layer | HTMLElement | null | undefined;
+  /**
+   * Asked before a person closes the layer: Escape, its ×, a click outside, or jumping back past
+   * it. Return false to keep it open, say to ask about unsaved changes. Closing it from code
+   * doesn't ask.
+   */
+  canClose?: (() => boolean) | undefined;
 }
 
 export interface JumpOptions {
@@ -56,6 +68,7 @@ interface Entry extends Layer {
   home: Comment;
   wasHidden: HTMLElement['hidden'];
   bar: HTMLElement;
+  canClose: (() => boolean) | undefined;
 }
 
 const focusable =
@@ -84,23 +97,38 @@ function create(): CustomElementConstructor {
     #host = document.createElement('dialog');
     #deck = document.createElement('div');
     #entries: Entry[] = [];
+    /** Layers still animating out, so reopening one puts it back first. */
+    #leaving = new Map<HTMLElement, Entry>();
     #generation = 0;
     #pageFocus: HTMLElement | null = null;
     /** The element a person just clicked or typed in, until the event's task ends. */
     #activation: EventTarget | null = null;
     #downOutside = false;
+    /** When the last layer opened, to catch the second click of a double-click. */
+    #opened = 0;
+    /** Says out loud that a layer is waiting, since it opens out of sight. */
+    #status = document.createElement('p');
 
     connectedCallback() {
       if (this.#host.isConnected) return;
       this.#host.dataset.part = 'host';
       this.#deck.dataset.part = 'deck';
-      this.#host.append(this.#deck);
+      this.#status.dataset.part = 'status';
+      this.#status.setAttribute('role', 'status');
+      this.#host.append(this.#deck, this.#status);
       this.append(this.#host);
 
       for (const type of ['click', 'keydown']) {
         this.#host.addEventListener(
           type,
           (event) => {
+            // The second click of a double-click lands on whatever just opened under the
+            // pointer, or on the backdrop. Either way, it wasn't meant for it.
+            if ((event as MouseEvent).detail > 1 && performance.now() - this.#opened < 500) {
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
             this.#activation = event.target;
             setTimeout(() => (this.#activation = null));
           },
@@ -111,7 +139,7 @@ function create(): CustomElementConstructor {
         if (event.key !== 'Escape') return;
         event.preventDefault();
         const top = this.#top();
-        if (top) this.#remove(top);
+        if (top) this.#remove(top, undefined, true);
       });
       // Escape is handled above, with the same motion as every other close.
       this.#host.addEventListener('cancel', (event) => {
@@ -140,6 +168,8 @@ function create(): CustomElementConstructor {
     open(element: HTMLElement, options: OpenOptions = {}): Layer {
       const existing = this.#resolve(element);
       if (existing) return existing;
+      const leaving = this.#leaving.get(element);
+      if (leaving) this.#restore(leaving);
       const urgency = options.urgency ?? 'now';
       const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       let resolve: (value: unknown) => void = () => undefined;
@@ -147,10 +177,18 @@ function create(): CustomElementConstructor {
       const entry = this.#prepare(element, options, resolve, result);
       // A layer opened by a person inside another layer joins that layer's flow. One opened by a
       // timer, the network or another part of the page stands on its own.
-      entry.parent = urgency === 'polite' ? null : (this.#within(this.#activation) ?? null);
+      const { parent = this.#activation } = options;
+      entry.parent =
+        urgency === 'polite' || !parent
+          ? null
+          : (this.#resolve(parent as Layer) ?? this.#within(parent as Node) ?? null);
+      this.#opened = performance.now();
 
-      if (!this.#entries.length) {
+      // Also while the last layers are still leaving: the stack never closed, so it stays.
+      if (!this.#entries.length) delete this.#host.dataset.state;
+      if (!this.#host.open) {
         this.#pageFocus = opener;
+        this.#host.setAttribute('aria-label', this.getAttribute('label') ?? 'Dialogs');
         this.#lockScroll(true);
         this.#host.showModal();
       }
@@ -158,6 +196,7 @@ function create(): CustomElementConstructor {
         entry.waiting = true;
         this.#entries.unshift(entry);
         this.#deck.prepend(element);
+        this.#status.textContent = this.#waiting(this.#entries.filter((other) => other.waiting));
       } else {
         this.#entries.push(entry);
         this.#deck.append(element);
@@ -168,12 +207,14 @@ function create(): CustomElementConstructor {
     }
 
     jumpTo(target: Layer | HTMLElement, options: JumpOptions = {}) {
+      this.#jump(target, options.focus);
+    }
+
+    #jump(target: Layer | HTMLElement, focus?: HTMLElement | null, asked = false) {
       const index = this.#entries.indexOf(this.#resolve(target) as Entry);
       if (index < 0) return;
-      void this.#dismiss(
-        this.#entries.slice(index + 1).filter((entry) => !entry.waiting),
-        options.focus,
-      );
+      const doomed = this.#entries.slice(index + 1).filter((entry) => !entry.waiting);
+      if (!asked || this.#mayClose(doomed)) void this.#dismiss(doomed, focus);
     }
 
     close(target: Layer | HTMLElement, value?: unknown) {
@@ -223,6 +264,7 @@ function create(): CustomElementConstructor {
         home,
         wasHidden,
         bar,
+        canClose: options.canClose,
         get open() {
           return !entry.closed;
         },
@@ -264,12 +306,22 @@ function create(): CustomElementConstructor {
         : undefined;
     }
 
-    #remove(entry: Entry, value?: unknown) {
-      void this.#dismiss(
-        this.#entries.filter((other) => other === entry || descends(other, entry)),
-        undefined,
-        value,
-      );
+    /** Closes a layer and its flow. `asked` when a person did it, so its guards get a say. */
+    #remove(entry: Entry, value?: unknown, asked = false) {
+      const doomed = this.#entries.filter((other) => other === entry || descends(other, entry));
+      if (!asked || this.#mayClose(doomed)) void this.#dismiss(doomed, undefined, value);
+    }
+
+    #mayClose(doomed: Entry[]): boolean {
+      return doomed.every((entry) => entry.canClose?.() !== false);
+    }
+
+    #waiting(waiting: Entry[]): string {
+      return waiting.length
+        ? (this.getAttribute('waiting-label') ?? '{count} waiting: {names}')
+            .replace('{count}', String(waiting.length))
+            .replace('{names}', waiting.map((entry) => entry.name).join(', '))
+        : '';
     }
 
     #focusIn(entry: Entry, target?: HTMLElement | null) {
@@ -309,8 +361,9 @@ function create(): CustomElementConstructor {
     #trail(nav: HTMLElement, current: Entry) {
       nav.setAttribute('aria-label', this.getAttribute('trail-label') ?? 'Open dialogs');
       const path = this.#entries.filter((entry) => !entry.waiting || entry === current);
-      const waiting = this.#entries.filter((entry) => entry.waiting && entry !== current);
-      const template = this.getAttribute('waiting-label') ?? '{count} waiting: {names}';
+      const waiting = this.#waiting(
+        this.#entries.filter((entry) => entry.waiting && entry !== current),
+      );
       nav.innerHTML =
         (path.length > 1
           ? `<ol>${path
@@ -320,14 +373,7 @@ function create(): CustomElementConstructor {
                   : `<li><button type="button" data-jump="${String(this.#entries.indexOf(entry))}">${escape(entry.name)}</button></li>`,
               )
               .join('')}</ol>`
-          : '') +
-        (waiting.length
-          ? `<p data-part="waiting">${escape(
-              template
-                .replace('{count}', String(waiting.length))
-                .replace('{names}', waiting.map((entry) => entry.name).join(', ')),
-            )}</p>`
-          : '');
+          : '') + (waiting ? `<p data-part="waiting">${escape(waiting)}</p>` : '');
     }
 
     #click(event: MouseEvent) {
@@ -339,26 +385,36 @@ function create(): CustomElementConstructor {
         const jump = target.closest<HTMLElement>('[data-jump]');
         if (jump && entry.bar.contains(jump)) {
           const to = this.#entries[Number(jump.dataset.jump)];
-          if (to) this.jumpTo(to);
+          if (to) this.#jump(to, null, true);
         } else if (target.closest('[data-part="close"]') && entry.bar.contains(target)) {
-          this.#remove(entry);
+          this.#remove(entry, undefined, true);
         }
         return;
       }
       if (!this.#downOutside) return;
       this.#downOutside = false;
-      // A receding layer's visible edge jumps to it; empty space closes the top layer.
+      // Covered layers are inert, so a click on one arrives here. Its × closes it, the rest of
+      // its edge jumps to it (unless it's only waiting), and empty space closes the top layer.
+      const hit = (element: Element | null) => {
+        const box = element?.getBoundingClientRect();
+        return (
+          !!box &&
+          event.clientX >= box.left &&
+          event.clientX <= box.right &&
+          event.clientY >= box.top &&
+          event.clientY <= box.bottom
+        );
+      };
       for (let index = this.#entries.length - 2; index >= 0; index--) {
         const other = this.#entries[index] as Entry;
-        const { left, right, top, bottom } = other.element.getBoundingClientRect();
-        const { clientX: x, clientY: y } = event;
-        if (x >= left && x <= right && y >= top && y <= bottom) {
-          this.jumpTo(other);
-          return;
-        }
+        if (!hit(other.element)) continue;
+        if (hit(other.bar.querySelector('[data-part="close"]')))
+          this.#remove(other, undefined, true);
+        else if (!other.waiting) this.#jump(other, null, true);
+        return;
       }
       const top = this.#top();
-      if (top) this.#remove(top);
+      if (top) this.#remove(top, undefined, true);
     }
 
     /** Closes some layers; the rest settle in the same motion. */
@@ -373,11 +429,13 @@ function create(): CustomElementConstructor {
         entry.element.inert = true;
         entry.element.style.setProperty('--dialog-stack-leaving', String(index));
         entry.element.dataset.state = 'leaving';
+        this.#leaving.set(entry.element, entry);
       });
       this.#entries = this.#entries.filter((entry) => !entry.closed);
       const top = this.#top();
       // A polite layer waiting at the back is simply there now.
       if (top && wasTop) top.waiting = false;
+      this.#status.textContent = '';
       if (!this.#entries.length) this.#host.dataset.state = 'leaving';
       this.#render();
       if (top && (wasTop || focus)) this.#focusIn(top, focus);
@@ -391,7 +449,7 @@ function create(): CustomElementConstructor {
         ),
       );
       order.forEach((entry) => {
-        this.#restore(entry);
+        if (this.#leaving.get(entry.element) === entry) this.#restore(entry);
       });
       if (generation !== this.#generation || this.#entries.length || !this.#host.open) return;
       this.#host.close();
@@ -405,6 +463,7 @@ function create(): CustomElementConstructor {
 
     #restore(entry: Entry) {
       const { element } = entry;
+      this.#leaving.delete(element);
       entry.bar.remove();
       element.inert = false;
       element.hidden = entry.wasHidden;

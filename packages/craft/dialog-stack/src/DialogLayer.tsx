@@ -13,6 +13,8 @@ export interface DialogLayerProps {
   name?: string | undefined;
   /** Where focus goes when it opens, by `id` inside the layer. */
   initialFocus?: string | undefined;
+  /** Asked before a person closes it. Return false to keep it open. */
+  canClose?: (() => boolean) | undefined;
   children?: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function DialogLayer({
   urgency,
   name,
   initialFocus,
+  canClose,
   children,
 }: DialogLayerProps) {
   const [element] = useState(() =>
@@ -39,6 +42,8 @@ export function DialogLayer({
   const layer = useRef<Layer | null>(null);
   const closed = useRef(onClose);
   closed.current = onClose;
+  const guard = useRef(canClose);
+  guard.current = canClose;
 
   useBrowserLayoutEffect(() => {
     if (!element || !open) return;
@@ -46,6 +51,7 @@ export function DialogLayer({
       owner,
       urgency,
       name,
+      canClose: () => guard.current?.() !== false,
       focus: initialFocus
         ? element.querySelector<HTMLElement>(`#${CSS.escape(initialFocus)}`)
         : null,

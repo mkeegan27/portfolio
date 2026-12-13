@@ -116,7 +116,7 @@ test.describe('dialog stack page', () => {
     await page.getByRole('button', { name: 'Save address' }).click();
     await expect.poll(() => stack.layers()).toEqual(['How was checkout?']);
     await expect(page.getByRole('button', { name: 'Easy' })).toBeFocused();
-    await expect(page.getByRole('status')).toHaveText('Address saved.');
+    await expect(page.locator('#checkout-result')).toHaveText('Address saved.');
   });
 
   test('layers sit still when one closes', async ({ page }) => {
@@ -132,5 +132,69 @@ test.describe('dialog stack page', () => {
     expect(
       await page.evaluate(() => document.querySelector('dialog-stack dialog')?.scrollTop),
     ).toBe(0);
+  });
+
+  test('a double-click opens one layer and leaves it open', async ({ page }) => {
+    const stack = stackOf(page);
+    await page.locator('#open-settings').dblclick();
+    await page.waitForTimeout(400);
+    expect(await stack.layers()).toEqual(['Settings']);
+    // The second click would land on Ada's button in the layer that just opened.
+    await layer(page, 'Settings').getByRole('button', { name: 'Manage members' }).dblclick();
+    await page.waitForTimeout(400);
+    expect(await stack.layers()).toEqual(['Settings', 'Members']);
+  });
+
+  test("a receding card's × closes that card and the flow it started", async ({ page }) => {
+    const stack = stackOf(page);
+    await toRole(page, 'Lee Wu');
+    await page.waitForTimeout(500);
+    const close = await layer(page, 'Members').locator('[data-part="close"]').boundingBox();
+    if (!close) throw new Error('No close button on Members');
+    await page.mouse.click(close.x + close.width / 2, close.y + close.height / 2);
+    await expect.poll(() => stack.layers()).toEqual(['Settings']);
+  });
+
+  test('a waiting card stays put when clicked, and its × lets it go', async ({ page }) => {
+    await page.clock.install();
+    const stack = stackOf(page);
+    await page.getByRole('button', { name: 'Edit address' }).click();
+    await page.clock.runFor(3100);
+    await page.waitForTimeout(500);
+    const survey = page.locator('[data-stack-name="How was checkout?"]');
+    const card = await survey.boundingBox();
+    if (!card) throw new Error('The survey is not on screen');
+    await page.mouse.click(card.x + 40, card.y + 16);
+    await page.waitForTimeout(400);
+    expect(await stack.layers()).toEqual(['How was checkout?', 'Shipping address']);
+
+    const close = await survey.locator('[data-part="close"]').boundingBox();
+    if (!close) throw new Error('No close button on the survey');
+    await page.mouse.click(close.x + close.width / 2, close.y + close.height / 2);
+    await expect.poll(() => stack.layers()).toEqual(['Shipping address']);
+  });
+
+  test('unsaved changes ask before they go', async ({ page }) => {
+    const stack = stackOf(page);
+    await page.locator('#interrupt').uncheck();
+    await page.getByRole('button', { name: 'Edit address' }).click();
+    const street = page.getByRole('textbox', { name: 'Street' });
+    await street.fill('99 New St');
+
+    await page.mouse.click(8, 8);
+    await expect(page.getByRole('alertdialog', { name: 'Discard changes?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+    await page.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(street).toBeFocused();
+    await expect(street).toHaveValue('99 New St');
+
+    await stack.escape();
+    await page.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect.poll(() => stack.layers()).toEqual([]);
+    await expect(page.locator('#address-line')).toHaveText(
+      'R. Silva, 14 Harbour Rd, Portland, 04101',
+    );
+    await page.getByRole('button', { name: 'Edit address' }).click();
+    await expect(street).toHaveValue('14 Harbour Rd');
   });
 });

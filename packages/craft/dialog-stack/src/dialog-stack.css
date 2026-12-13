@@ -35,6 +35,7 @@
       opacity var(--dialog-stack-duration) ease;
     --dialog-stack-fade: opacity var(--dialog-stack-duration) ease;
     --dialog-stack-fade-in: dialog-stack-fade-in var(--dialog-stack-duration) ease;
+    --dialog-stack-enter: dialog-stack-enter var(--dialog-stack-duration) var(--dialog-stack-easing);
   }
 
   /* The page underneath doesn't scroll, and the padding stands in for its scrollbar. */
@@ -100,6 +101,7 @@
       scale(calc(1 - var(--dialog-stack-depth, 0) * var(--dialog-stack-scale-step)));
     transition: var(--dialog-stack-motion);
     transition-delay: var(--dialog-stack-delay);
+    animation: var(--dialog-stack-enter);
   }
 
   /* Deeper layers fade toward the page color. */
@@ -117,9 +119,11 @@
     cursor: pointer;
   }
 
-  dialog-stack [data-stack-layer][data-state='entering'] {
-    opacity: 0;
-    transform: translateY(1.75rem) scale(0.98);
+  /* A layer waiting its turn looks set aside, so it doesn't read as the first one opened. */
+  dialog-stack [data-stack-layer][data-waiting]:not([data-depth='0']) {
+    border-style: dashed;
+    box-shadow: none;
+    cursor: default;
   }
 
   dialog-stack [data-stack-layer][data-state='leaving'] {
@@ -153,10 +157,15 @@
     list-style: none;
   }
 
+  /* Drawn rather than typed, so screen readers don't read a slash between crumbs. */
   dialog-stack [data-part='bar'] li + li::before {
-    content: '/';
-    padding-inline: var(--dialog-stack-gap);
-    color: var(--dialog-stack-muted);
+    content: '';
+    display: inline-block;
+    block-size: 1em;
+    margin-inline: var(--dialog-stack-gap);
+    border-inline-start: 1px solid var(--dialog-stack-muted);
+    vertical-align: text-bottom;
+    rotate: 20deg;
   }
 
   dialog-stack [data-part='bar'] [data-jump] {
@@ -178,6 +187,16 @@
 
   dialog-stack [data-part='waiting'] {
     margin: 0;
+  }
+
+  dialog-stack [data-part='status'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   dialog-stack [data-part='close'] {
@@ -203,6 +222,7 @@
       --dialog-stack-motion: none;
       --dialog-stack-fade: none;
       --dialog-stack-fade-in: none;
+      --dialog-stack-enter: none;
     }
   }
 
@@ -224,5 +244,13 @@
 @keyframes dialog-stack-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/* `translate` stacks with the depth transform, so a layer rises into its place. */
+@keyframes dialog-stack-enter {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
   }
 }

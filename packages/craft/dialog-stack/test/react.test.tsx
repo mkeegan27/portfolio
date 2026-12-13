@@ -110,4 +110,87 @@ describe('DialogLayer', () => {
     await settle();
     expect(await ui().layers()).toEqual([]);
   });
+
+  test('a layer nested in another closes with it, even when it opened after an await', async () => {
+    function Account() {
+      const [account, setAccount] = useState(false);
+      const [plans, setPlans] = useState(false);
+      return (
+        <>
+          <button
+            onClick={() => {
+              setAccount(true);
+            }}
+          >
+            Account
+          </button>
+          <DialogLayer
+            open={account}
+            onClose={() => {
+              setAccount(false);
+            }}
+          >
+            <h2>Account</h2>
+            <button
+              onClick={() => {
+                void Promise.resolve()
+                  .then(() => new Promise((done) => setTimeout(done, 5)))
+                  .then(() => {
+                    setPlans(true);
+                  });
+              }}
+            >
+              Change plan
+            </button>
+            <DialogLayer
+              open={plans}
+              onClose={() => {
+                setPlans(false);
+              }}
+            >
+              <h2>Plans</h2>
+            </DialogLayer>
+          </DialogLayer>
+        </>
+      );
+    }
+    render(<Account />);
+    fireEvent.click(screen.getByText('Account'));
+    await settle();
+    fireEvent.click(screen.getByText('Change plan'));
+    await settle();
+    await settle();
+    expect(await ui().trail()).toEqual(['Account', 'Plans']);
+    // Closing Account unmounts Plans, which closes it.
+    act(() => dialogStack().layers[0]?.close());
+    await settle();
+    expect(await ui().layers()).toEqual([]);
+  });
+
+  test('can keep a person from closing it', async () => {
+    function Guarded() {
+      const [dirty, setDirty] = useState(true);
+      return (
+        <DialogLayer open canClose={() => !dirty}>
+          <h2>Address</h2>
+          <button
+            onClick={() => {
+              setDirty(false);
+            }}
+          >
+            Save
+          </button>
+        </DialogLayer>
+      );
+    }
+    render(<Guarded />);
+    await settle();
+    await act(() => ui().escape());
+    await settle();
+    expect(await ui().layers()).toEqual(['Address']);
+    fireEvent.click(screen.getByText('Save'));
+    await act(() => ui().escape());
+    await settle();
+    expect(await ui().layers()).toEqual([]);
+  });
 });

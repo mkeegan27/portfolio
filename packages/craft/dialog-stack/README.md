@@ -44,9 +44,11 @@ The stack moves the element into one modal `<dialog>`, adds a bar with the trail
 
 ## What the stack decides
 
-- **Flows.** A layer opened by a click or key press inside another layer joins that layer's flow. Closing a layer, from anywhere and even while it's covered, closes the layers its flow opened above it, and nothing else.
+- **Flows.** A layer opened by a click or key press inside another layer joins that layer's flow. Closing a layer, from anywhere and even while it's covered, closes the layers its flow opened above it, and nothing else. The stack only knows about the click until the task ends, so a layer opened after an `await` names its flow with `parent`.
 - **Urgency.** `urgency: 'now'` (the default) goes on top and takes focus. `urgency: 'polite'` goes to the back of the stack without moving focus, and is simply there once everything in front of it closes.
 - **Focus.** Each layer remembers where focus was, so revealing it puts focus back, caret and all. `focus` on `open` or `jumpTo` names a better target. Closing the last layer returns focus to what opened the stack.
+- **Unsaved work.** `canClose` is asked before a person closes a layer: Escape, its ×, a click outside, or a jump back past it. Return `false` to keep it open, and open a confirmation in the same flow if you like. Closing it from code doesn't ask.
+- **Clicks.** A covered layer's edge jumps back to it, and its × closes it with its flow. A layer waiting at the back can be dismissed with its ×, but clicking it never jumps, so it can't throw away the work in front of it. The second click of a double-click is ignored, so it can't close what the first one opened or press something in it.
 - **The rest.** Escape closes only the top layer. Covered layers and the page are inert. The page doesn't scroll or shift underneath. Opening a layer that's already open does nothing.
 
 ## API
@@ -54,7 +56,7 @@ The stack moves the element into one modal `<dialog>`, adds a bar with the trail
 ```ts
 const stack = dialogStack(); // the page's <dialog-stack>, created on first use
 
-const layer = stack.open(element, { owner, urgency, name, focus });
+const layer = stack.open(element, { owner, urgency, name, focus, parent, canClose });
 layer.close(value); // closes it and what its flow opened above it
 await layer.result; // the value it closed with, whoever closed it
 layer.open; // false once it's closed
@@ -76,14 +78,15 @@ import { DialogLayer } from '@mikekeegan/dialog-stack/react';
 </DialogLayer>;
 ```
 
-`onClose` hears about every close: the close button, Escape, a jump back, or the flow it belongs to closing.
+`onClose` hears about every close: the close button, Escape, a jump back, or the flow it belongs to closing. `canClose` works as it does on `open`. A `DialogLayer` rendered inside another closes when that one does, since it unmounts.
 
 ## Text in other languages
 
-The stack shows three strings of its own. Set them on `<dialog-stack>`:
+The stack has four strings of its own: the stack's name for screen readers, the close button, the trail and the waiting note. Set them on `<dialog-stack>`:
 
 ```html
 <dialog-stack
+  label="Fenêtres"
   close-label="Fermer"
   trail-label="Fenêtres ouvertes"
   waiting-label="{count} en attente : {names}"

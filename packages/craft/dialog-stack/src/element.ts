@@ -108,6 +108,10 @@ function create(): CustomElementConstructor {
     #opened = 0;
     /** Says out loud that a layer is waiting, since it opens out of sight. */
     #status = document.createElement('p');
+    /** Our history entry is the current one, so Back lands on the page with the stack. */
+    #pushed = false;
+    /** We stepped back off our entry ourselves; the popstate it causes isn't a person. */
+    #unpushing = false;
 
     connectedCallback() {
       if (this.#host.isConnected) return;
@@ -141,9 +145,22 @@ function create(): CustomElementConstructor {
         const top = this.#top();
         if (top) this.#remove(top, undefined, true);
       });
-      // Escape is handled above, with the same motion as every other close.
+      // Escape is handled above. Other close requests (Back on Android) close the top layer too.
       this.#host.addEventListener('cancel', (event) => {
         event.preventDefault();
+        const top = this.#top();
+        if (top) this.#remove(top, undefined, true);
+      });
+      // Back where it isn't a close request (Safari, desktop): it pops our history entry.
+      window.addEventListener('popstate', () => {
+        if (this.#unpushing) this.#unpushing = false;
+        else if (this.#pushed) {
+          this.#pushed = false;
+          const top = this.#top();
+          if (top) this.#remove(top, undefined, true);
+        }
+        // Still open (more layers, or a guard said no): another entry for the next Back.
+        if (this.#entries.length) this.#push();
       });
       // Arrives a task later; by then the stack may have reopened.
       this.#host.addEventListener('close', () => {
@@ -183,6 +200,7 @@ function create(): CustomElementConstructor {
           ? null
           : (this.#resolve(parent as Layer) ?? this.#within(parent as Node) ?? null);
       this.#opened = performance.now();
+      this.#push();
 
       // Also while the last layers are still leaving: the stack never closed, so it stays.
       if (!this.#entries.length) delete this.#host.dataset.state;
@@ -432,6 +450,12 @@ function create(): CustomElementConstructor {
         this.#leaving.set(entry.element, entry);
       });
       this.#entries = this.#entries.filter((entry) => !entry.closed);
+      // Closed some other way: take our history entry back, so Back means the page again.
+      if (!this.#entries.length && this.#pushed) {
+        this.#pushed = false;
+        this.#unpushing = true;
+        history.back();
+      }
       const top = this.#top();
       // A polite layer waiting at the back is simply there now.
       if (top && wasTop) top.waiting = false;
@@ -479,6 +503,13 @@ function create(): CustomElementConstructor {
       for (const name of ['depth', 'leaving'])
         element.style.removeProperty(`--dialog-stack-${name}`);
       entry.home.replaceWith(element);
+    }
+
+    /** Same URL and state, so the page and its router see nothing new. */
+    #push() {
+      if (this.#pushed || this.#unpushing) return;
+      history.pushState(history.state, '');
+      this.#pushed = true;
     }
 
     /** Keeps the page from scrolling underneath, and pads it so nothing shifts sideways. */

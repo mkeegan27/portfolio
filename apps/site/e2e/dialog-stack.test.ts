@@ -197,4 +197,50 @@ test.describe('dialog stack page', () => {
     await page.getByRole('button', { name: 'Edit address' }).click();
     await expect(street).toHaveValue('14 Harbour Rd');
   });
+
+  test.describe('Back', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/craft');
+      await page.goto('/craft/dialog-stack');
+    });
+
+    test('closes one layer at a time, then leaves the page', async ({ page }) => {
+      const stack = stackOf(page);
+      await toRole(page, 'Sam Ortiz');
+      await page.goBack();
+      await expect.poll(() => stack.layers()).toEqual(['Settings', 'Members']);
+      await expect(page.getByRole('button', { name: 'Change role for Sam Ortiz' })).toBeFocused();
+      // Each Back is handled before the next, as a person's would be.
+      await page.goBack();
+      await expect.poll(() => stack.layers()).toEqual(['Settings']);
+      await page.goBack();
+      await expect.poll(() => stack.layers()).toEqual([]);
+      await expect(page).toHaveURL(/\/craft\/dialog-stack$/);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/craft$/);
+    });
+
+    test('after closing the stack another way, Back leaves the page', async ({ page }) => {
+      const stack = stackOf(page);
+      await page.locator('#open-settings').click();
+      await stack.escape();
+      await expect.poll(() => stack.layers()).toEqual([]);
+      await page.waitForTimeout(300);
+      await page.goBack();
+      await expect(page).toHaveURL(/\/craft$/);
+    });
+
+    test('asks about unsaved changes, and stays', async ({ page }) => {
+      const stack = stackOf(page);
+      await page.locator('#interrupt').uncheck();
+      await page.getByRole('button', { name: 'Edit address' }).click();
+      await page.getByRole('textbox', { name: 'Street' }).fill('99 New St');
+      await page.goBack();
+      await expect(page.getByRole('alertdialog', { name: 'Discard changes?' })).toBeVisible();
+      await expect(page).toHaveURL(/\/craft\/dialog-stack$/);
+      // And Back again answers the question rather than the form.
+      await page.goBack();
+      await expect.poll(() => stack.layers()).toEqual(['Shipping address']);
+    });
+  });
 });

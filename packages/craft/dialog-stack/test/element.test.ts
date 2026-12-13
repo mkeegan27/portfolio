@@ -367,3 +367,15 @@ describe('reopening', () => {
     expect($('members').querySelectorAll('[data-part="bar"]')).toHaveLength(1);
   });
 });
+
+describe('Back', () => {
+  test('a close request, like Back on Android, closes only the top layer', async () => {
+    await press('open-settings');
+    await press('open-members');
+    const cancel = new Event('cancel', { cancelable: true });
+    stack.querySelector('dialog')?.dispatchEvent(cancel);
+    await settle();
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(await ui.layers()).toEqual(['Settings']);
+  });
+});

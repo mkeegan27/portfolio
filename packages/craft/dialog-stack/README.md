@@ -49,6 +49,7 @@ The stack moves the element into one modal `<dialog>`, adds a bar with the trail
 - **Focus.** Each layer remembers where focus was, so revealing it puts focus back, caret and all. `focus` on `open` or `jumpTo` names a better target. Closing the last layer returns focus to what opened the stack.
 - **Unsaved work.** `canClose` is asked before a person closes a layer: Escape, its ×, a click outside, or a jump back past it. Return `false` to keep it open, and open a confirmation in the same flow if you like. Closing it from code doesn't ask.
 - **Clicks.** A covered layer's edge jumps back to it, and its × closes it with its flow. A layer waiting at the back can be dismissed with its ×, but clicking it never jumps, so it can't throw away the work in front of it. The second click of a double-click is ignored, so it can't close what the first one opened or press something in it.
+- **Back.** Back closes the top layer, like Escape, and asks `canClose` first. On Android it arrives as the dialog's close request. Elsewhere the stack keeps one history entry while it's open, with the same URL and state, and takes it back when the stack closes another way, so Back after that leaves the page as usual.
 - **The rest.** Escape closes only the top layer. Covered layers and the page are inert. The page doesn't scroll or shift underneath. Opening a layer that's already open does nothing.
 
 ## API

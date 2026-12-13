@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   dialogStack,
   dialogStackDom,
@@ -377,5 +377,43 @@ describe('Back', () => {
     await settle();
     expect(cancel.defaultPrevented).toBe(true);
     expect(await ui.layers()).toEqual(['Settings']);
+  });
+});
+
+describe('putting things back', () => {
+  test('a layer with no place on the page leaves the stack when it closes', async () => {
+    await press('open-settings');
+    const loose = document.createElement('section');
+    loose.innerHTML = '<h2>Loose</h2><button>Ok</button>';
+    const layer = stack.open(loose);
+    layer.close();
+    await settle();
+    expect(loose.isConnected).toBe(false);
+  });
+
+  test('takes off what it added, and keeps what was there', async () => {
+    await press('open-settings');
+    await press('open-members');
+    layers.members?.close();
+    layers.settings?.close();
+    await settle();
+    for (const id of ['settings', 'members']) {
+      expect($(id).hasAttribute('role')).toBe(false);
+      expect($(id).hasAttribute('data-owner')).toBe(false);
+      expect($(id).hasAttribute('data-stack-name')).toBe(false);
+    }
+    stack.open($('confirm'));
+    stack.close($('confirm'));
+    await settle();
+    expect($('confirm').getAttribute('role')).toBe('alertdialog');
+  });
+
+  test("opens even where the page can't add history", async () => {
+    const pushState = vi.spyOn(history, 'pushState').mockImplementation(() => {
+      throw new DOMException('Sandboxed', 'SecurityError');
+    });
+    await press('open-settings');
+    expect(await ui.layers()).toEqual(['Settings']);
+    pushState.mockRestore();
   });
 });

@@ -230,6 +230,19 @@ test.describe('dialog stack page', () => {
       await expect(page).toHaveURL(/\/craft$/);
     });
 
+    test("closing after the app navigates doesn't undo the navigation", async ({ page }) => {
+      const stack = stackOf(page);
+      await page.locator('#open-settings').click();
+      // A router moving on from inside a layer, then closing it.
+      await page.evaluate(() => {
+        history.pushState(null, '', '?tab=billing');
+        document.querySelector<HTMLElement>('dialog-stack [data-part="close"]')?.click();
+      });
+      await expect.poll(() => stack.layers()).toEqual([]);
+      await page.waitForTimeout(300);
+      await expect(page).toHaveURL(/\?tab=billing$/);
+    });
+
     test('asks about unsaved changes, and stays', async ({ page }) => {
       const stack = stackOf(page);
       await page.locator('#interrupt').uncheck();

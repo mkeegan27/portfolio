@@ -67,6 +67,8 @@ interface Entry extends Layer {
   /** Marks where the element lived, so it goes back there when it closes. */
   home: Comment;
   wasHidden: HTMLElement['hidden'];
+  /** Its own role, if it had one; otherwise it gets `dialog` while it's open. */
+  role: string | null;
   bar: HTMLElement;
   canClose: (() => boolean) | undefined;
 }
@@ -112,6 +114,8 @@ function create(): CustomElementConstructor {
     #pushed = false;
     /** We stepped back off our entry ourselves; the popstate it causes isn't a person. */
     #unpushing = false;
+    /** The page's address when we added our entry. A router that moved on owns history now. */
+    #url = '';
 
     connectedCallback() {
       if (this.#host.isConnected) return;
@@ -154,7 +158,7 @@ function create(): CustomElementConstructor {
       // Back where it isn't a close request (Safari, desktop): it pops our history entry.
       window.addEventListener('popstate', () => {
         if (this.#unpushing) this.#unpushing = false;
-        else if (this.#pushed) {
+        else if (this.#pushed && location.href === this.#url) {
           this.#pushed = false;
           const top = this.#top();
           if (top) this.#remove(top, undefined, true);
@@ -261,7 +265,8 @@ function create(): CustomElementConstructor {
       )}">×</button>`;
       element.prepend(bar);
 
-      if (!element.hasAttribute('role')) element.setAttribute('role', 'dialog');
+      const role = element.getAttribute('role');
+      if (!role) element.setAttribute('role', 'dialog');
       element.setAttribute('aria-modal', 'true');
       element.dataset.stackLayer = '';
       element.dataset.stackName = name;
@@ -281,6 +286,7 @@ function create(): CustomElementConstructor {
         resolve,
         home,
         wasHidden,
+        role,
         bar,
         canClose: options.canClose,
         get open() {
@@ -453,8 +459,11 @@ function create(): CustomElementConstructor {
       // Closed some other way: take our history entry back, so Back means the page again.
       if (!this.#entries.length && this.#pushed) {
         this.#pushed = false;
-        this.#unpushing = true;
-        history.back();
+        // Only our own entry. If the app navigated meanwhile, stepping back would undo that.
+        if (location.href === this.#url) {
+          this.#unpushing = true;
+          history.back();
+        }
       }
       const top = this.#top();
       // A polite layer waiting at the back is simply there now.
@@ -494,22 +503,33 @@ function create(): CustomElementConstructor {
       for (const name of [
         'aria-modal',
         'data-stack-layer',
+        'data-stack-name',
+        'data-owner',
         'data-depth',
         'data-state',
         'data-waiting',
+        ...(entry.role ? [] : ['role']),
       ]) {
         element.removeAttribute(name);
       }
       for (const name of ['depth', 'leaving'])
         element.style.removeProperty(`--dialog-stack-${name}`);
-      entry.home.replaceWith(element);
+      // An element with no place on the page (made in script, or its place was removed) just goes.
+      if (entry.home.isConnected) entry.home.replaceWith(element);
+      else element.remove();
     }
 
     /** Same URL and state, so the page and its router see nothing new. */
     #push() {
       if (this.#pushed || this.#unpushing) return;
-      history.pushState(history.state, '');
-      this.#pushed = true;
+      // Some sandboxed frames refuse; the stack works without Back there.
+      try {
+        history.pushState(history.state, '');
+        this.#pushed = true;
+        this.#url = location.href;
+      } catch {
+        // Back still works through close requests where the browser sends them.
+      }
     }
 
     /** Keeps the page from scrolling underneath, and pads it so nothing shifts sideways. */

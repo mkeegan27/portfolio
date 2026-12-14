@@ -25,10 +25,10 @@
     "@resvg/resvg-js": "2.6.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "puppeteer-core": "25.19.0",
     "satori": "0.64.3",
-    "wrangler": "4.171.0"
+    "wrangler": "4.171.1"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",

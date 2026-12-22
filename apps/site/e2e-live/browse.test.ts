@@ -2,8 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // The colophon promises a cumulative layout shift under 0.05.
 const maxLayoutShift = 0.05;
-// Play joins once it has a game, as in the site's nav.
-const navLinks = ['Work', 'Craft', 'Colophon', 'Mike Keegan'];
+const navLinks = ['Work', 'Craft', 'Play', 'Colophon', 'Mike Keegan'];
 
 declare global {
   interface Window {

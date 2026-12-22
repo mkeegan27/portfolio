@@ -351,6 +351,26 @@ code {
   list-style: none;
 }
 
+/*
+ * On a phone the links don't all fit beside the swatches. The nav takes the whole row and the
+ * swatches sit over its empty top corner, so the links get a full line under the name.
+ */
+@media (width < 40rem) {
+  .site-header nav {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+
+  .site-header ul {
+    flex-basis: 100%;
+  }
+
+  .theme-picker {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
 .site-header a {
   color: var(--color-text-muted);
   text-decoration: none;

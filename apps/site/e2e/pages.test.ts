@@ -10,8 +10,7 @@ const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
   { path: '/craft/dialog-stack', heading: 'Dialog stack', nav: 'Craft' },
-  // Play stays out of the nav until it has a game.
-  { path: '/play', heading: 'Play' },
+  { path: '/play', heading: 'Play', nav: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
   // Any unknown URL serves the 404 page, which has no nav link of its own.
   { path: '/no-such-page', heading: 'Page not found' },
@@ -162,6 +161,17 @@ test('links a written case study to its page, and the page to the project', asyn
   );
 });
 
+test('opens a game from Play, and from Work until its case study is written', async ({ page }) => {
+  for (const path of ['/play', '/work']) {
+    await page.goto(path);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('link', { name: '2 Down', exact: true })).toHaveAttribute(
+      'href',
+      'https://2down.mikekeegan.com',
+    );
+  }
+});
+
 test('shows what a case study looks like before the reader opens the project', async ({ page }) => {
   await page.goto('/work/sports-parity');
   const screenshot = page.getByRole('img', { name: /circle of parity/i });
@@ -171,7 +181,7 @@ test('shows what a case study looks like before the reader opens the project', a
 
 test('offers a "see all" link only once a list has a second entry', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'All components' })).toHaveCount(1);
 });
 

@@ -3,24 +3,36 @@ import { getCollection } from 'astro:content';
 import { listCaseStudies, workHref } from '../lib/case-studies';
 import EntryList, { type Entry } from './EntryList.astro';
 
+interface Props {
+  /** Lists only games, and links each one to the game itself rather than its case study. */
+  gamesOnly?: boolean;
+}
+
+const { gamesOnly = false } = Astro.props;
+
 const entries = listCaseStudies(await getCollection('work'), {
   includeDrafts: import.meta.env.DEV,
-}).map((entry): Entry => {
-  const { title, summary, published, url, thumbnail } = entry.data;
-  return {
-    title,
-    href: workHref(entry),
-    meta: [
-      ...(url ? [{ text: new URL(url).host, href: url }] : []),
-      {
-        text: String(published.getUTCFullYear()),
-        datetime: published.toISOString().slice(0, 10),
-      },
-    ],
-    summary,
-    thumbnail,
-  };
-});
+})
+  .filter((entry) => !gamesOnly || entry.data.game)
+  .map((entry): Entry => {
+    const { title, summary, published, url, thumbnail } = entry.data;
+    return {
+      title,
+      href: gamesOnly ? url : workHref(entry),
+      meta: [
+        ...(url ? [{ text: new URL(url).host, href: url }] : []),
+        {
+          text: String(published.getUTCFullYear()),
+          datetime: published.toISOString().slice(0, 10),
+        },
+      ],
+      summary,
+      thumbnail,
+    };
+  });
 ---
 
-<EntryList entries={entries} empty="Case studies are on the way." />
+<EntryList
+  entries={entries}
+  empty={gamesOnly ? 'Games are on the way.' : 'Case studies are on the way.'}
+/>

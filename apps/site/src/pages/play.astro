@@ -1,4 +1,5 @@
 ---
+import CaseStudyList from '../components/CaseStudyList.astro';
 import Section from '../components/Section.astro';
 import Base from '../layouts/Base.astro';
 ---
@@ -6,6 +7,8 @@ import Base from '../layouts/Base.astro';
 <Base title="Play" description="Games by Mike Keegan.">
   <Section index={0} label="Play" labelAs="h1">
     <p class="lede">Small games I build for fun.</p>
-    <p class="placeholder">Games are on the way.</p>
+  </Section>
+  <Section index={1} label="Games">
+    <CaseStudyList gamesOnly />
   </Section>
 </Base>

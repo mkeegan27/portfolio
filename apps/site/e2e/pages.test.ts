@@ -48,6 +48,14 @@ for (const { path, heading, nav } of pages) {
       }
     });
 
+    // 320px is also what a 1280px window has left at 400% zoom.
+    test('fits a 320px wide screen without scrolling sideways', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      // Compared with 320, not the page's own width, because phones widen the page to fit.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    });
+
     // Astro drops the space between a word at a line's end and an element on the next line.
     test('keeps the space between words and inline elements', async ({ page }) => {
       await page.goto(path);

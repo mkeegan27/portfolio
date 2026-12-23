@@ -14,6 +14,6 @@ npm only lets a package trust `release.yml` once the package exists, so each new
 
 1. On npmjs.com, create a granular access token: read and write, only the `@mikekeegan` scope, expiring in 7 days, with **Bypass two-factor authentication** ticked (npm refuses a publish from CI otherwise). Save it as the `NPM_TOKEN` secret of the `npm-first-publish` environment (Settings → Environments).
 2. Actions → First publish → Run workflow, with the package name. It publishes the version on `main` (usually `0.0.0`).
-3. On the package's npm page: Settings → Trusted publisher → GitHub Actions. Owner `mkeegan27`, repository `portfolio`, workflow `release.yml`, environment `npm`.
+3. On the package's npm page: Settings → Trusted publisher → GitHub Actions. Owner `mkeegan27`, repository `portfolio`, workflow `release.yml`, environment `npm`. Under Allowed actions, tick `npm publish`: npm only allows `npm stage publish` by default, and the release then fails with `403 OIDC permission denied for this action`.
 4. Same page, Publishing access: require two-factor authentication and disallow tokens.
 5. Delete the `NPM_TOKEN` secret and the token on npm.

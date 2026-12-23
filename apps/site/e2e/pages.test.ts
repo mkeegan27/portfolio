@@ -10,7 +10,8 @@ const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
   { path: '/craft/dialog-stack', heading: 'Dialog stack', nav: 'Craft' },
-  { path: '/play', heading: 'Play', nav: 'Play' },
+  // Play stays out of the nav until it has a game.
+  { path: '/play', heading: 'Play' },
   { path: '/colophon', heading: 'Colophon', nav: 'Colophon' },
   // Any unknown URL serves the 404 page, which has no nav link of its own.
   { path: '/no-such-page', heading: 'Page not found' },
@@ -161,15 +162,11 @@ test('links a written case study to its page, and the page to the project', asyn
   );
 });
 
-test('opens a game from Play, and from Work until its case study is written', async ({ page }) => {
-  for (const path of ['/play', '/work']) {
-    await page.goto(path);
-    const main = page.getByRole('main');
-    await expect(main.getByRole('link', { name: '2 Down', exact: true })).toHaveAttribute(
-      'href',
-      'https://2down.mikekeegan.com',
-    );
-  }
+test('opens a project from Work until its case study is written', async ({ page }) => {
+  await page.goto('/work');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: '2 Down', exact: true }),
+  ).toHaveAttribute('href', 'https://2down.mikekeegan.com');
 });
 
 test('shows what a case study looks like before the reader opens the project', async ({ page }) => {

@@ -6,6 +6,7 @@ import { themeStorageKey, themes } from '../src/lib/themes';
 const pages: { path: string; heading: string; nav?: string }[] = [
   { path: '/', heading: 'Mike Keegan', nav: 'Mike Keegan' },
   { path: '/work', heading: 'Work', nav: 'Work' },
+  { path: '/work/two-down', heading: '2 Down', nav: 'Work' },
   { path: '/work/sports-parity', heading: 'Sports parity', nav: 'Work' },
   { path: '/craft', heading: 'Craft', nav: 'Craft' },
   { path: '/craft/unblock-button', heading: 'Unblock button', nav: 'Craft' },
@@ -162,6 +163,20 @@ test('links a written case study to its page, and the page to the project', asyn
   );
 });
 
+test('links the 2 Down case study to the game and its code', async ({ page }) => {
+  await page.goto('/work');
+  await page.getByRole('main').getByRole('link', { name: '2 Down', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\/two-down$/);
+  await expect(page.getByRole('link', { name: 'Open the app' })).toHaveAttribute(
+    'href',
+    'https://2down.mikekeegan.com',
+  );
+  await expect(page.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/mkeegan27/two-down',
+  );
+});
+
 test('shows what a case study looks like before the reader opens the project', async ({ page }) => {
   await page.goto('/work/sports-parity');
   const screenshot = page.getByRole('img', { name: /circle of parity/i });
@@ -171,7 +186,7 @@ test('shows what a case study looks like before the reader opens the project', a
 
 test('offers a "see all" link only once a list has a second entry', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'All projects' })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'All components' })).toHaveCount(1);
 });
 

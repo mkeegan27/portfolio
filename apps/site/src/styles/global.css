@@ -347,6 +347,7 @@ code {
   gap: var(--space-2) var(--space-5);
   align-items: center;
   justify-content: space-between;
+
   /* Room for the tallest theme's text, so the slider under it stays put. */
   min-block-size: 1.75rem;
 }

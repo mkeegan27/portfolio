@@ -303,16 +303,16 @@ test.describe('layout presets', () => {
 
 test('names a theme swatch when it is hovered or focused', async ({ page }) => {
   await page.goto('/');
-  const paper = page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Paper' });
-  const name = paper.getByText('Paper');
-  // The name is the button's text either way; only its opacity changes.
-  await expect(name).toHaveCSS('opacity', '0');
+  const group = page.getByRole('group', { name: 'Theme' });
+  const paper = group.getByRole('button', { name: 'Paper' });
+  const readout = group.locator('.theme-readout');
+  await expect(readout).toHaveText('Default');
   await paper.hover();
-  await expect(name).toHaveCSS('opacity', '1');
+  await expect(readout).toHaveText('Paper');
   await page.mouse.move(0, 0);
-  await expect(name).toHaveCSS('opacity', '0');
+  await expect(readout).toHaveText('Default');
   await paper.focus();
-  await expect(name).toHaveCSS('opacity', '1');
+  await expect(readout).toHaveText('Paper');
 });
 
 test('keeps the theme swatches in place whichever theme is on', async ({ page }) => {
@@ -320,7 +320,9 @@ test('keeps the theme swatches in place whichever theme is on', async ({ page })
   const group = page.getByRole('group', { name: 'Theme' });
   const before = await group.boundingBox();
   for (const theme of themes) {
-    await group.getByRole('button', { name: new RegExp(`^${theme}$`, 'i') }).click();
+    const swatch = group.getByRole('button', { name: new RegExp(`^${theme}$`, 'i') });
+    await swatch.click();
+    await expect(swatch).toHaveAttribute('aria-pressed', 'true');
     expect(await group.boundingBox()).toEqual(before);
   }
 });

@@ -10,37 +10,35 @@ const labels = {
 ---
 
 <div class="theme-picker" role="group" aria-label="Theme">
-  {themes.map((theme) => (
-    <button
-      type="button"
-      class="swatch"
-      data-theme-preview={theme}
-      data-theme-option={theme}
-      aria-pressed="false"
-    >
-      <span class="swatch-name">{labels[theme]}</span>
-    </button>
-  ))}
+  <div class="theme-track">
+    <input
+      type="range"
+      min="0"
+      max={themes.length - 1}
+      step="0.01"
+      value={themes.indexOf('default')}
+      aria-label="Blend between themes"
+    />
+    {themes.map((theme) => (
+      <button
+        type="button"
+        class="swatch"
+        data-theme-preview={theme}
+        data-theme-option={theme}
+        aria-pressed="false"
+      >
+        <span class="visually-hidden">{labels[theme]}</span>
+      </button>
+    ))}
+    <span class="theme-thumb"></span>
+  </div>
+  <!-- The slider already announces this as its value. -->
+  <p class="theme-readout" aria-hidden="true"></p>
 </div>
 
 <script>
-  import { applyTheme, currentTheme, isTheme } from '../lib/theme-store';
+  import { startThemeSlider } from '../lib/theme-slider';
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-option]');
-
-  function sync() {
-    const active = currentTheme(document.documentElement);
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(button.dataset.themeOption === active));
-    }
-  }
-
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      const theme = button.dataset.themeOption;
-      if (isTheme(theme)) applyTheme(document.documentElement, theme);
-      sync();
-    });
-  }
-  sync();
+  const picker = document.querySelector<HTMLElement>('.theme-picker');
+  if (picker) startThemeSlider(picker);
 </script>

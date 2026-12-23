@@ -64,14 +64,27 @@ const isCurrent = (href: string) =>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- Inline and blocking on purpose: the saved theme has to be set before first paint. -->
     <script is:inline define:vars={{ themeStorageKey, themes }}>
+      const root = document.documentElement;
+      let position = themes.indexOf('default');
       try {
-        const saved = localStorage.getItem(themeStorageKey);
-        if (saved !== 'default' && themes.includes(saved)) {
-          document.documentElement.dataset.theme = saved;
+        // `ink` for a theme, `signal/default/0.4` for a mix (see theme-store.ts).
+        const [from, to, amount] = (localStorage.getItem(themeStorageKey) ?? '').split('/');
+        const index = themes.indexOf(from);
+        if (index >= 0 && to === undefined) position = index;
+        else if (index >= 0 && themes[index + 1] === to && amount > 0 && amount < 1) {
+          position = index + Number(amount);
+          // A mix needs the blending script, so hide the page until it's in place, but not for long.
+          root.dataset.themePending = '';
+          setTimeout(() => {
+            delete root.dataset.themePending;
+          }, 1000);
         }
       } catch {
         // Storage can be blocked; the default theme still works.
       }
+      const theme = themes[Math.round(position)];
+      if (theme !== 'default') root.dataset.theme = theme;
+      root.style.setProperty('--theme-share', position / (themes.length - 1));
     </script>
     <slot name="head" />
   </head>

@@ -34,7 +34,8 @@ test.describe('unblock button page', () => {
     await expect(form.getByRole('textbox', { name: 'Full name' })).toHaveAccessibleDescription(
       'Enter your full name.',
     );
-    expect(await offset()).toBe(before);
+    // Firefox's positions pick up rounding error, far below a pixel, once the page has scrolled.
+    expect(await offset()).toBeCloseTo(before, 1);
   });
 
   test('submits with Enter once the form is filled', async ({ page }) => {

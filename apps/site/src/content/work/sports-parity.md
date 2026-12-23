@@ -11,7 +11,7 @@ screenshot:
 thumbnail: './images/sports-parity-ring.png'
 ---
 
-A circle of parity, or circle of suck, is a loop through every team in a league where each team beat the next one. In graph terms, it's a Hamiltonian cycle in the directed graph of wins. The app shows how close this NFL season is to closing the circle, which upcoming games could close it, and lets you play out scenarios to see how it could form.
+A circle of parity, or circle of suck, is a loop through every team in a league where each team beat the next one. In graph terms, it's a Hamiltonian cycle in the directed graph of wins. The app shows how close this NFL season is to closing the circle and which upcoming games could close it, and it previews how the circle could form.
 
 ## Why I built it
 

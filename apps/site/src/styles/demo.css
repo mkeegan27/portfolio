@@ -107,6 +107,11 @@
   font: inherit;
 }
 
+/* An input is 20 characters wide by default, which can be more than a small phone has room for. */
+.demo .field input {
+  inline-size: 100%;
+}
+
 /* A thicker border would push the form down; an inset shadow draws the same weight in place. */
 .demo input[aria-invalid='true'] {
   border-color: var(--color-text);

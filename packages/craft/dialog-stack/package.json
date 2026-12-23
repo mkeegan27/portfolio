@@ -1,6 +1,6 @@
 {
   "name": "@mikekeegan/dialog-stack",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Dialogs that open on top of each other: earlier layers stay visible, a trail jumps back, and any team can add one.",
   "license": "MIT",
   "repository": {

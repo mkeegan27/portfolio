@@ -20,23 +20,23 @@
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@fontsource/ibm-plex-mono": "5.3.2",
-    "@lhci/cli": "0.16.1",
-    "@playwright/test": "1.65.2",
+    "@lhci/cli": "0.17.0",
+    "@playwright/test": "1.66.0",
     "@resvg/resvg-js": "2.6.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.8.0",
     "puppeteer-core": "25.19.0",
-    "satori": "0.64.3",
-    "wrangler": "4.171.0"
+    "satori": "0.65.0",
+    "wrangler": "4.173.1"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.9",
+    "@astrojs/react": "7.1.10",
     "@mikekeegan/dialog-stack": "workspace:*",
     "@mikekeegan/sr-captions": "workspace:*",
     "@mikekeegan/tokens": "workspace:*",
     "@mikekeegan/unblock-button": "workspace:*",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }

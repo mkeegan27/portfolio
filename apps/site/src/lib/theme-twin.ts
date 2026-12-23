@@ -4,6 +4,8 @@
 // real page underneath, and the copy borrows how that looks.
 
 export interface ThemeTwin {
+  /** Settles once the copy's frame and fonts have loaded, so its first showing isn't blank. */
+  ready: Promise<void>;
   /** Copies the page if the copy isn't up to date. */
   prepare: () => void;
   /** Repeats a style change on the copy. */
@@ -20,6 +22,7 @@ export interface ThemeTwin {
 const notCopied = 'script, dialog, .theme-twin, .skip-link';
 
 export function createThemeTwin(root: HTMLElement): ThemeTwin {
+  const darkOs = matchMedia('(prefers-color-scheme: dark)');
   const frame = document.createElement('iframe');
   frame.className = 'theme-twin';
   frame.tabIndex = -1;
@@ -33,15 +36,29 @@ export function createThemeTwin(root: HTMLElement): ThemeTwin {
   let colors: [string, string][] = [];
   let scheme = 'light';
 
-  frame.addEventListener('load', () => {
-    ready = frame.contentDocument ?? undefined;
-    if (!ready) return;
-    for (const style of document.querySelectorAll('head style')) {
-      ready.head.append(ready.importNode(style, true));
-    }
-    stale = true;
-    if (!frame.hidden) copy();
+  const loaded = new Promise<void>((resolve) => {
+    frame.addEventListener(
+      'load',
+      () => {
+        ready = frame.contentDocument ?? undefined;
+        if (!ready) {
+          resolve();
+          return;
+        }
+        for (const style of document.querySelectorAll('head style')) {
+          ready.head.append(ready.importNode(style, true));
+        }
+        // A frame loads its own fonts, even ones the page already has. One that can't load falls
+        // back, as it does on the page.
+        const fonts = Array.from(ready.fonts, (font) => font.load());
+        void Promise.allSettled(fonts).then(() => {
+          resolve();
+        });
+      },
+      { once: true },
+    );
   });
+  document.body.append(frame);
 
   function copy() {
     if (!ready) return;
@@ -66,6 +83,8 @@ export function createThemeTwin(root: HTMLElement): ThemeTwin {
       }
     }
     for (const element of body.querySelectorAll(notCopied)) element.remove();
+    // The page has these images already, so the copy can draw them in its first frame.
+    for (const image of body.querySelectorAll('img')) image.decoding = 'sync';
     body.inert = true;
     target.body.replaceWith(body);
     stale = false;
@@ -74,6 +93,9 @@ export function createThemeTwin(root: HTMLElement): ThemeTwin {
 
   function paint() {
     if (!ready) return;
+    // To a page in a frame, the frame's own scheme is the OS setting. Left to inherit the current
+    // theme's, Default's swatch would show its light colors on a dark OS.
+    frame.style.colorScheme = darkOs.matches ? 'dark' : 'light';
     const html = ready.documentElement;
     html.lang = root.lang;
     html.dataset.themeBlend = '';
@@ -141,8 +163,8 @@ export function createThemeTwin(root: HTMLElement): ThemeTwin {
   });
 
   return {
+    ready: loaded,
     prepare() {
-      if (!frame.isConnected) document.body.append(frame);
       if (stale) copy();
     },
     set(element, property, value) {

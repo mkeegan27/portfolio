@@ -126,7 +126,7 @@ function textRect(element: Element): DOMRect {
   return range.getBoundingClientRect();
 }
 
-export function createThemeBlend(root: HTMLElement): ThemeBlend {
+export async function createThemeBlend(root: HTMLElement): Promise<ThemeBlend> {
   const wide = matchMedia('(width >= 48rem)');
   const darkOs = matchMedia('(prefers-color-scheme: dark)');
   const forcedColors = matchMedia('(forced-colors: active)');
@@ -534,6 +534,7 @@ export function createThemeBlend(root: HTMLElement): ThemeBlend {
   for (const query of [wide, darkOs, forcedColors]) query.addEventListener('change', redraw);
   addEventListener('scroll', () => stuck?.(), { passive: true });
   void document.fonts.ready.then(redraw);
+  await twin.ready;
 
   return {
     show(next) {

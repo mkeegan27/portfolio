@@ -124,6 +124,52 @@ test('splits the page between light and dark without a second copy for assistive
   await expect(copy.getByLabel('Full name').first()).toHaveValue('Ada');
 });
 
+test('never flashes the light theme on the first move away from a dark one', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  // Default is dark here and Signal is light, so the page has to be split from the first frame on.
+  await page.evaluate(() => {
+    const seen = { blended: 0, uncovered: 0 };
+    Object.assign(window, { seen });
+    const look = () => {
+      if (document.documentElement.dataset.themeBlend !== undefined) {
+        seen.blended++;
+        const copy = document.querySelector<HTMLIFrameElement>('.theme-twin')?.contentDocument;
+        const pending = Array.from(copy?.fonts ?? []).some(({ status }) => status === 'loading');
+        const complete = copy?.querySelector('h1') && !pending;
+        if (!complete) seen.uncovered++;
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Signal' }).click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'signal');
+  await expect(html(page)).not.toHaveAttribute('data-theme-blend');
+  const seen = await page.evaluate(
+    () => (window as unknown as { seen: { blended: number; uncovered: number } }).seen,
+  );
+  expect(seen.blended).toBeGreaterThan(0);
+  expect(seen.uncovered).toBe(0);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`keeps every swatch its own color on both sides of the split, ${colorScheme} mode`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await savePosition(page, colorScheme === 'dark' ? 'signal/default/0.5' : 'default/ink/0.5');
+    await page.goto('/');
+    const copy = page.frameLocator('.theme-twin');
+    await expect(copy.locator('h1')).toBeAttached();
+    const colors = (target: typeof copy | Page) =>
+      target
+        .locator('.swatch')
+        .evaluateAll((all) => all.map((swatch) => getComputedStyle(swatch).backgroundColor));
+    expect(await colors(copy)).toEqual(await colors(page));
+  });
+}
+
 test('blends the rest of a long page once the slider stops', async ({ page }) => {
   await page.goto('/work/sports-parity');
   await reach(page);

@@ -36,15 +36,17 @@ export function startThemeSlider(picker: HTMLElement): void {
   let latestMove = 0;
 
   function load(): Promise<void> {
-    loading ??= import('./theme-blend').then(
-      ({ createThemeBlend }) => {
-        blend = createThemeBlend(root);
-      },
-      () => {
-        // Offline or blocked: the swatches still switch themes, without the in-between.
-        loading = undefined;
-      },
-    );
+    loading ??= import('./theme-blend')
+      .then(({ createThemeBlend }) => createThemeBlend(root))
+      .then(
+        (created) => {
+          blend = created;
+        },
+        () => {
+          // Offline or blocked: the swatches still switch themes, without the in-between.
+          loading = undefined;
+        },
+      );
     return loading;
   }
 

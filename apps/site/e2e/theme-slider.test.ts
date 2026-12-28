@@ -60,6 +60,42 @@ test('blends the two nearest themes while the thumb is dragged', async ({ page }
   );
 });
 
+test('holds the page still while a finger slides the theme', async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, 'Needs a touch screen.');
+  await page.goto('/');
+  const swatch = (name: string) =>
+    page.getByRole('group', { name: 'Theme' }).getByRole('button', { name }).boundingBox();
+  const from = await swatch('Default');
+  const to = await swatch('Signal');
+  if (!from || !to) throw new Error('The swatches have no place on the page.');
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const scrolled = () => page.evaluate(() => scrollY);
+
+  // Playwright can tap but not swipe, so this goes through Chromium's own input.
+  const client = await page.context().newCDPSession(page);
+  const swipe = async (x: number, y: number) => {
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] });
+    for (let step = 1; step <= 10; step++) {
+      const point = { x: start.x + (x * step) / 10, y: start.y + (y * step) / 10 };
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
+    }
+  };
+  const lift = () => client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+  // Straight up isn't a slide or a tap, so it leaves the theme alone.
+  await swipe(0, -60);
+  await lift();
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', 'Default');
+
+  // A thumb drifts up as it slides.
+  await swipe((to.x - from.x) / 2, -60);
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', /^(49|50|51)% Signal, /);
+  expect(await scrolled()).toBe(0);
+  await lift();
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', /^(49|50|51)% Signal, /);
+  expect(await scrolled()).toBe(0);
+});
+
 test('moves with the keyboard, by steps and by themes', async ({ page }) => {
   await page.goto('/');
   await reach(page);

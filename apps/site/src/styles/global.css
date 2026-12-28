@@ -392,7 +392,9 @@ code {
   justify-content: space-between;
   container-type: inline-size;
   cursor: grab;
-  touch-action: pan-y;
+
+  /* A finger that drifts up or down keeps sliding instead of scrolling the page. */
+  touch-action: pinch-zoom;
 }
 
 .theme-track:active {

@@ -14,6 +14,8 @@ const arrowStep = 0.05;
 /** Letting go this close to a theme lands on it. */
 const magnet = 0.05;
 const dragThreshold = 4;
+/** A finger that travels further than this up or down was swiping, not tapping. */
+const tapSlop = 10;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
@@ -122,7 +124,7 @@ export function startThemeSlider(picker: HTMLElement): void {
     return Math.min(1, Math.max(0, share)) * lastPosition;
   }
 
-  let drag: { x: number; offset: number; moved: boolean; swatch: number } | undefined;
+  let drag: { x: number; y: number; offset: number; moved: boolean; swatch: number } | undefined;
 
   track.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
@@ -130,7 +132,7 @@ export function startThemeSlider(picker: HTMLElement): void {
     const swatch = swatches.findIndex((button) => button.contains(event.target as Node));
     // Grabbing the thumb off-center shouldn't make it jump.
     const offset = Math.abs(at - position) < 0.2 ? position - at : 0;
-    drag = { x: event.clientX, offset, moved: false, swatch };
+    drag = { x: event.clientX, y: event.clientY, offset, moved: false, swatch };
     track.setPointerCapture(event.pointerId);
     void load();
   });
@@ -141,12 +143,13 @@ export function startThemeSlider(picker: HTMLElement): void {
   });
   track.addEventListener('pointerup', (event) => {
     if (!drag) return;
-    const { moved, swatch } = drag;
+    const { y, moved, swatch } = drag;
     drag = undefined;
     const nearest = Math.round(position);
-    if (!moved)
+    if (!moved) {
+      if (Math.abs(event.clientY - y) > tapSlop) return;
       void glideTo(swatch >= 0 ? swatch : Math.round(positionAt(event.clientX) * 100) / 100);
-    else if (Math.abs(position - nearest) < magnet) void glideTo(nearest);
+    } else if (Math.abs(position - nearest) < magnet) void glideTo(nearest);
     else savePosition(position);
   });
   track.addEventListener('pointercancel', () => {

@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { themeStorageKey, themes } from '../src/lib/themes';
+import { axe } from './axe';
 
 // Looks and axe in every theme are in themes.test.ts.
 const pages: { path: string; heading: string; nav?: string }[] = [
@@ -19,7 +19,7 @@ const pages: { path: string; heading: string; nav?: string }[] = [
 ];
 
 async function expectNoAxeViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await (await axe(page)).analyze();
   expect(violations).toEqual([]);
 }
 

@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { themeStorageKey, themes } from '../src/lib/themes';
+import { axe } from './axe';
 
 // One page of each kind: lists, a long read, live demos, and facts.
 const pages = ['/', '/work/sports-parity', '/craft/unblock-button', '/colophon'];
@@ -277,7 +277,7 @@ for (const path of pages) {
       await reach(page);
       for (let position = 0.5; position < themes.length - 1; position++) {
         await moveTo(page, position);
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await (await axe(page)).analyze();
         expect(violations, `at ${String(position)}`).toEqual([]);
       }
       expect(
